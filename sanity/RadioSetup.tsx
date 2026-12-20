@@ -18,13 +18,14 @@ export default function RadioSetup() {
       if (location.origin !== new URL(endpoint).origin) throw Error();
       const { projectId, dataset } = client.config();
       const api = client.withConfig({
-        useProjectHostname: false,
+        useProjectHostname: true,
         useCdn: false,
       });
       const uri = "/hooks/projects/" + projectId;
+      setMessage("");
       const hooks = await api.request<
         { url: string; dataset: string; isDisabledByUser?: boolean }[]
-      >({ uri });
+      >({ uri, timeout: 12000 });
       const existing = hooks.find(
         (h) => h.url === endpoint && h.dataset === dataset,
       );
@@ -82,10 +83,12 @@ export default function RadioSetup() {
       setMessage(
         "Webhook terdaftar. Supabase menerima notifikasi uji. Silakan publikasikan jadwal.",
       );
-    } catch {
+    } catch (err) {
+      const code = (err as {statusCode?: number})?.statusCode;
+      const detail = code ? "HTTP " + code : err instanceof Error ? err.name : "Error";
       setMessage(
         "Gagal " +
-          stage +
+          stage + " (" + detail + ")" +
           ". Gunakan akun administrator di www.radioalmuttaqin.com/studio dan periksa izin webhook serta kuota proyek.",
       );
     } finally {
