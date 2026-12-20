@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   findProgramme,
+  nextMinuteChange,
   prepareSchedule,
   schedulesForDay,
   jakartaDay,
@@ -48,4 +49,24 @@ test("a daily programme is not marked live on a future day", () => {
     schedulesForDay([rows[2]], "monday", "sunday", 0)[0].live,
     false,
   );
+});
+test("prepare adjacent programmes across midnight WIB", () => {
+  const night = prepareSchedule([
+    { ...slot, startTime: "23:00", endTime: "24:00" },
+    { ...slot, day: "Monday", startTime: "00:00", endTime: "01:00" },
+  ]);
+  const now = new Date("2026-12-20T16:59:58.400Z");
+  const change = nextMinuteChange(night, now, 1439, null);
+  assert.equal(change?.day, "monday");
+  assert.equal(change?.at, Date.parse("2026-12-20T17:00:00Z"));
+  assert.equal(change?.match?.row, night[1]);
+  assert.equal(change?.match?.offset, 0);
+  assert.equal(nextMinuteChange(night.slice(0, 1), now, 1439, null)?.match, null);
+});
+test("no interruption inside a block, retry failed video only at a new start", () => {
+  const now = new Date("2026-12-20T01:59:00Z");
+  const shows = prepareSchedule([{ ...slot, broadcastMode: "youtube_live", youtubeVideoId: "x" }]);
+  assert.equal(nextMinuteChange(shows, now, 539, "x")?.match?.row, shows[0]);
+  assert.equal(nextMinuteChange(shows, now, 550, "x"), null);
+  assert.equal(nextMinuteChange(shows, now, 550, null), null);
 });

@@ -97,3 +97,22 @@ export function findProgramme(
   }
   return null;
 }
+
+// Prepare the next minute ahead of time so playback need not wait for a poll.
+export function nextMinuteChange(
+  rows: Programme[],
+  now: Date,
+  minute: number,
+  unavailable: string | null,
+) {
+  const at = Math.floor(now.getTime() / 60000) * 60000 + 60000;
+  const day = jakartaDay(new Date(at));
+  const next = (minute + 1) % 1440;
+  const current = findProgramme(rows, jakartaDay(now), minute, unavailable);
+  const match = findProgramme(rows, day, next, unavailable);
+  // A failed stream can be retried in a new slot, even with the same video ID.
+  const preferred = unavailable ? findProgramme(rows, day, next, null) : match;
+  const target = preferred?.offset === 0 ? preferred : match;
+  if (target?.row === current?.row && target?.offset !== 0) return null;
+  return { at, day, match: target };
+}

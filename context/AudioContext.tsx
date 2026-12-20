@@ -5,6 +5,8 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Programme } from "@/lib/schedule";
 
 type Broadcast = {
+  serverTime?: number;
+  nextChange?: { at: number; day: string; broadcast: Broadcast | null } | null;
   active: boolean;
   once?: boolean;
   activeScheduleIndex?: number;
@@ -107,6 +109,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     let retryRefresh = false;
     let generation = 0;
     let boundaryTimer = 0;
+    let scheduleTimer = 0;
+    let lastChange = 0;
     let pending = false;
     let timeout = 0;
     let connectionTimer = 0;
@@ -203,6 +207,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
                 wanted = true;
                 status("playing");
               }
+              if (data === 0 && wanted) return fail();
               if (data === 0 || data === 2) {
                 wanted = false;
                 status("ready");
@@ -307,6 +312,44 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
+    function scheduleChange(data: Broadcast) {
+      if (data.scheduleUnavailable) return;
+      clearTimeout(scheduleTimer);
+      const change = data.nextChange;
+      if (!change || !data.serverTime || change.at <= lastChange) return;
+      const local = Date.now();
+      const clock =
+        Math.abs(local - data.serverTime) < 5000 ? local : data.serverTime;
+      scheduleTimer = window.setTimeout(
+        () => {
+          if (disposed) return;
+          lastChange = change.at;
+          unavailable = "";
+          clearTimeout(boundaryTimer);
+          if (pending) {
+            retryRefresh = true;
+            controller.abort();
+          }
+          // Keep the listener's play/stop choice across slots, even for reused URLs.
+          generation++;
+          videoId = source = "";
+          removeVideo();
+          audio.pause();
+          if (change.broadcast) {
+            sync({
+              ...change.broadcast,
+              scheduleDay: change.day,
+              allSchedules: data.allSchedules,
+            });
+          } else {
+            status(wanted ? "connecting" : "loading");
+          }
+          void refresh();
+        },
+        Math.max(0, change.at - clock),
+      );
+    }
+
     async function refresh() {
       if (pending || disposed) return;
       pending = true;
@@ -320,7 +363,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error();
-        const data = await response.json();
+        const data: Broadcast = await response.json();
         if (!disposed && !retryRefresh) {
           if (
             unavailable &&
@@ -331,9 +374,19 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
             )
           )
             unavailable = "";
+          if (data.serverTime && data.serverTime < lastChange) {
+            clearTimeout(boundaryTimer);
+            boundaryTimer = window.setTimeout(
+              refresh,
+              Math.min(5000, lastChange - data.serverTime + 100),
+            );
+            return;
+          }
+          scheduleChange(data);
           sync(data);
         }
       } catch {
+        if (retryRefresh) return;
         if (!disposed && !source) {
           sync({
             active: true,
@@ -375,12 +428,17 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     session?.setActionHandler("pause", pause);
     session?.setActionHandler("stop", pause);
     void refresh();
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
     const poll = window.setInterval(refresh, 15000);
     return () => {
       disposed = true;
       controller.abort();
       clearTimeout(timeout);
       clearInterval(poll);
+      clearTimeout(scheduleTimer);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
       clearTimeout(boundaryTimer);
       audio.onplaying = audio.onwaiting = audio.onerror = audio.onended = null;
       audio.pause();
