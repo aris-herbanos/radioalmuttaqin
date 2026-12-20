@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {mergePosts,type Card} from "@/lib/articleList";
 import Link from "next/link";
 import { ChevronRight, Newspaper, Loader2 } from "lucide-react";
 
-export default function InfoSection() {
-  const [articles, setArticles] = useState<any[]>([]);
+export default function InfoSection({local}:{local:Card[]}) {
+  const [archive, setArticles] = useState<any[]>([]);
+  const articles=mergePosts(local,archive).slice(0,4);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ export default function InfoSection() {
     return colors[hash % colors.length];
   };
 
-  if (loading) {
+  if (loading && !local.length) {
     return (
       <div className="py-20 flex flex-col items-center justify-center gap-3">
         <Loader2 className="animate-spin text-emerald-600" size={28} />
@@ -123,11 +125,11 @@ export default function InfoSection() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
 
           {articles.map((item) => {
-            const coverImage = extractFirstImage(item.content);
+            const coverImage = item.cover || extractFirstImage(item.content);
             const slug = extractSlugFromUrl(item.url) || item.id;
 
             const category =
-              item.labels?.length > 0
+              item.labels && item.labels.length > 0
                 ? item.labels[0]
                 : "Artikel";
 
@@ -136,7 +138,7 @@ export default function InfoSection() {
             return (
               <Link
                 key={item.id}
-                href={`/blog/${slug}`}
+                href={item.href || `/blog/${slug}`}
                 className="group block"
               >
                 {/* THUMBNAIL */}
