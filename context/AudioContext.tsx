@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 type Broadcast = {
   active: boolean;
+  once?: boolean;
   activeScheduleIndex?: number;
   allSchedules?: {
     day: string;
@@ -106,6 +107,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     let unavailable = "";
     let retryRefresh = false;
     let generation = 0;
+    let boundaryTimer = 0;
     let pending = false;
     let timeout = 0;
     let connectionTimer = 0;
@@ -234,7 +236,17 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         : data.type !== "youtube_live" && data.audio_url
           ? new URL(data.audio_url, location.href).href
           : "";
-      setBroadcast(data);
+      setBroadcast((previous) =>
+        data.once && !data.allSchedules
+          ? { ...data, allSchedules: previous?.allSchedules }
+          : data,
+      );
+      clearTimeout(boundaryTimer);
+      if (data.once && source === url && audio.ended) {
+        // The API may still be within the last second of this recording.
+        boundaryTimer = window.setTimeout(refresh, 1100);
+        return;
+      }
       if (!data.active || !url) {
         pause();
         videoId = source = "";
@@ -259,6 +271,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       }
       const offset = data.elapsed_seconds;
       const elapsed =
+        !data.once &&
         typeof offset === "number" &&
         audio.duration > 0 &&
         Number.isFinite(audio.duration)
@@ -350,7 +363,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     audio.onended = () => {
       if (wanted) {
         status("connecting");
-        void refresh();
+        if (pending) retryRefresh = true;
+        else void refresh();
       }
     };
     session?.setActionHandler("play", play);
@@ -363,6 +377,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       controller.abort();
       clearTimeout(timeout);
       clearInterval(poll);
+      clearTimeout(boundaryTimer);
       audio.onplaying = audio.onwaiting = audio.onerror = audio.onended = null;
       audio.pause();
       clearTimeout(connectionTimer);

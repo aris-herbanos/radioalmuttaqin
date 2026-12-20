@@ -1,3 +1,4 @@
+import { currentPrayer, minutes, scheduleOffset } from "@/lib/radioClock";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
@@ -12,16 +13,11 @@ export const dynamic = "force-dynamic";
 // 1. KONFIGURASI INTERUPSI ADZAN JEPARA OTOMATIS
 // =================================================================
 const ADZAN_URL = "/audio/adzan.mp3";
-const ADZAN_DURATION_SECONDS = 300; // Estimasi durasi file adzan.mp3 Anda (5 menit)
-
-// Konfigurasi Aladhan API Menggunakan Alamat Presisi Wilayah Jepara
-const JEPARA_ADDRESS = "Jepara,Central+Java,Indonesia";
-
 // =================================================================
 // 2. KONFIGURASI JINGLE OTOMATIS
 // =================================================================
 const JINGLE_URL = "/audio/jingle.mp3";
-const JINGLE_DURATION = 15;
+const JINGLE_DURATION = 13;
 
 // =================================================================
 // 3. DAFTAR AUDIO CADANGAN (FILLER)
@@ -70,14 +66,6 @@ const TOTAL_FILLER_DURATION = FILLER_PLAYLIST.reduce(
   (acc, item) => acc + item.duration,
   0
 );
-
-// Fungsi pembantu mengubah string "HH:MM" menjadi total menit
-const timeToMinutes = (timeStr: string): number => {
-  if (!timeStr) return 0;
-  const cleanTime = timeStr.replace('.', ':');
-  const [hours, minutes] = cleanTime.split(':').map(Number);
-  return (hours || 0) * 60 + (minutes || 0);
-};
 
 function titleFromAudioUrl(audioUrl?: string, fallback = "Radio Suara Al Muttaqin") {
   if (!audioUrl) return fallback;
@@ -174,48 +162,27 @@ export async function GET(request: Request) {
 
       // Beri proteksi revalidate cache 1 jam (3600 detik) untuk endpoint API eksternal sholat
       const prayerRes = await fetch(
-        `https://api.aladhan.com/v1/timingsByAddress/${formattedDateForAPI}?address=${JEPARA_ADDRESS}&method=KEMENAG&tune=0,0,0,0,0,0,0,0,0`,
-        { next: { revalidate: 3600 } } 
+        `https://api.aladhan.com/v1/timings/${formattedDateForAPI}?latitude=-6.574958&longitude=110.670525&method=20&timezonestring=Asia%2FJakarta`,
+        { next: { revalidate: 3600 }, signal: AbortSignal.timeout(4500) }
       );
       
       if (prayerRes.ok) {
         const prayerData = await prayerRes.json();
         const timings = prayerData?.data?.timings;
 
-        if (timings) {
-          // Mengambil 5 Waktu Sholat Wajib Utama Jepara
-          const jadwalSholatWajib = [
-            { nama: "Adzan Subuh", waktu: timings.Fajr },
-            { nama: "Adzan Dzuhur", waktu: timings.Dhuhr },
-            { nama: "Adzan Ashar", waktu: timings.Asr },
-            { nama: "Adzan Maghrib", waktu: timings.Maghrib },
-            { nama: "Adzan Isya", waktu: timings.Isya }
-          ];
-
-          for (const sholat of jadwalSholatWajib) {
-            const adzanStartMinutes = timeToMinutes(sholat.waktu);
-            const adzanEndMinutes = adzanStartMinutes + Math.ceil(ADZAN_DURATION_SECONDS / 60);
-
-            // Jika waktu server WIB saat ini berada di dalam jendela berkumandangnya Adzan Jepara
-            if (currentTotalMinutes >= adzanStartMinutes && currentTotalMinutes < adzanEndMinutes) {
-              const secondsElapsedFromAdzanStart = ((currentTotalMinutes - adzanStartMinutes) * 60) + currentSecs;
-
-              if (secondsElapsedFromAdzanStart < ADZAN_DURATION_SECONDS) {
-                return NextResponse.json({
-                  active: true,
-                  type: "playlist_mp3", 
-                  youtube_video_id: null,
-                  thumbnail: "/bg-player.png",
-                  title: `${sholat.nama} - Wilayah Jepara & Sekitarnya`,
-                  artist: "Pondok Pesantren Al Muttaqin Jepara",
-                  program_title: "Waktu Sholat Wajib",
-                  audio_url: ADZAN_URL,
-                  elapsed_seconds: secondsElapsedFromAdzanStart,
-                  allSchedules: []
-                }, { headers: getSecureHeaders() });
-              }
-            }
-          }
+        const prayer = timings && currentPrayer(timings, currentTotalMinutes * 60 + currentSecs);
+        if (prayer) {
+          return NextResponse.json({
+            active: true,
+            type: "playlist_mp3",
+            thumbnail: "/bg-player.png",
+            title: `Adzan ${prayer.name} - Wilayah Jepara & Sekitarnya`,
+            artist: "Pondok Pesantren Al Muttaqin Jepara",
+            program_title: "Waktu Sholat Wajib",
+            audio_url: ADZAN_URL,
+            elapsed_seconds: prayer.elapsed,
+            once: true,
+          }, { headers: getSecureHeaders() });
         }
       }
     } catch (prayerError) {
@@ -254,7 +221,7 @@ export async function GET(request: Request) {
       const config = await client.fetch(sanityQuery, {}, { next: { revalidate: 10 } });
 
       if (config && config.schedules && Array.isArray(config.schedules)) {
-        cachedSchedules = [...config.schedules].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+        cachedSchedules = [...config.schedules].sort((a, b) => minutes(a.startTime) - minutes(b.startTime));
 
         const dayFormatter = new Intl.DateTimeFormat('en-US', {
           timeZone: 'Asia/Jakarta',
@@ -263,28 +230,21 @@ export async function GET(request: Request) {
         const currentDayName = dayFormatter.format(now).trim().toLowerCase();
 
         let activeSchedule = null;
+        let secondsSinceScheduleStarted = 0;
         for (const schedule of config.schedules) {
-          const start = timeToMinutes(schedule.startTime);
-          const end = timeToMinutes(schedule.endTime);
-
-          const isTimeMatch = currentTotalMinutes >= start && currentTotalMinutes < end;
-          
-          const sDay = (schedule.day || '').trim().toLowerCase();
-          const isDayMatch = sDay === 'everyday' || sDay === currentDayName;
-
+          const offset = scheduleOffset(schedule, currentDayName, currentTotalMinutes);
+          if (offset === null) continue;
           if (schedule.broadcastMode === "youtube_live" &&
               (!schedule.youtubeVideoId?.trim() || schedule.youtubeVideoId.trim() === unavailable)) continue;
-          if (isTimeMatch && isDayMatch) {
-            activeSchedule = schedule;
-            break;
-          }
+          if (schedule.broadcastMode === "relay_stream" && !schedule.relayAudioUrl?.trim()) continue;
+          activeSchedule = schedule;
+          secondsSinceScheduleStarted = offset * 60 + currentSecs;
+          break;
         }
 
         if (activeSchedule) {
           const activeScheduleIndex = cachedSchedules.indexOf(activeSchedule);
           const stationName = config.radioName || "Radio Suara Al Muttaqin";
-          const startMinutes = timeToMinutes(activeSchedule.startTime);
-          const secondsSinceScheduleStarted = ((currentTotalMinutes - startMinutes) * 60) + currentSecs;
           const ASSUMED_TRACK_DURATION = 3600; 
 
           if (activeSchedule.broadcastMode === 'youtube_live') {
@@ -319,12 +279,13 @@ export async function GET(request: Request) {
             }, { headers: getSecureHeaders() });
           }
 
-          if (activeSchedule.broadcastMode === 'playlist_mp3' && activeSchedule.playlist && activeSchedule.playlist.length > 0) {
-            const totalPlaylistTracks = activeSchedule.playlist.length;
+          const playlist = activeSchedule.playlist?.filter((track: {audioUrl?: string} | null) => track?.audioUrl?.trim());
+          if (activeSchedule.broadcastMode === 'playlist_mp3' && playlist?.length) {
+            const totalPlaylistTracks = playlist.length;
             const totalTrackIndexTimeline = Math.floor(secondsSinceScheduleStarted / ASSUMED_TRACK_DURATION);
             const currentTrackIndex = totalTrackIndexTimeline % totalPlaylistTracks;
             
-            const selectedTrack = activeSchedule.playlist[currentTrackIndex];
+            const selectedTrack = playlist[currentTrackIndex];
             const trackElapsedSeconds = secondsSinceScheduleStarted % ASSUMED_TRACK_DURATION;
 
             return NextResponse.json({
@@ -332,7 +293,7 @@ export async function GET(request: Request) {
               type: "playlist_mp3",
               youtube_video_id: null,
               thumbnail: "/bg-player.png",
-              title: selectedTrack?.trackTitle || activeSchedule.eventName,
+              title: selectedTrack.trackTitle || activeSchedule.eventName || stationName,
               artist: selectedTrack?.speaker || activeSchedule.speaker || "Pondok Pesantren Al Muttaqin",
               program_title: stationName,
               audio_url: selectedTrack?.audioUrl || null,
@@ -340,12 +301,7 @@ export async function GET(request: Request) {
               activeScheduleIndex, allSchedules: cachedSchedules
             }, { headers: getSecureHeaders() });
           } else {
-            const totalFillerTracks = FILLER_PLAYLIST.length;
-            const totalTrackIndexTimeline = Math.floor(secondsSinceScheduleStarted / ASSUMED_TRACK_DURATION);
-            const currentFillerIndex = totalTrackIndexTimeline % totalFillerTracks;
-            
-            const selectedFiller = FILLER_PLAYLIST[currentFillerIndex];
-            const trackElapsedSeconds = secondsSinceScheduleStarted % ASSUMED_TRACK_DURATION;
+            const selectedFiller = getVirtualFillerTrack(secondsSinceScheduleStarted);
 
             return NextResponse.json({
               active: true,
@@ -355,8 +311,8 @@ export async function GET(request: Request) {
               title: selectedFiller.title,
               artist: activeSchedule.speaker || "Pondok Pesantren Al Muttaqin",
               program_title: activeSchedule.eventName || stationName,
-              audio_url: selectedFiller.url,
-              trackElapsedSeconds: trackElapsedSeconds,
+              audio_url: selectedFiller.audio_url,
+              elapsed_seconds: selectedFiller.elapsed_seconds,
               activeScheduleIndex, allSchedules: cachedSchedules
             }, { headers: getSecureHeaders() });
           }
@@ -381,6 +337,7 @@ export async function GET(request: Request) {
         audio_url: JINGLE_URL,
         elapsed_seconds: currentSecond,
         type: "jingle",
+        once: true,
         allSchedules: cachedSchedules
       }, { headers: getSecureHeaders() });
     }
@@ -397,7 +354,7 @@ export async function GET(request: Request) {
     // =================================================================
     // C. JIKA TIDAK ADA JADWAL UTAMA SAMA SEKALI, PUTAR FILLER
     // =================================================================
-    if (!currentTrack) {
+    if (!currentTrack || new Date(currentTrack.start_time).getTime() > Date.now()) {
       const nowTimestampSeconds = Math.floor(Date.now() / 1000);
       const currentFiller = getVirtualFillerTrack(nowTimestampSeconds);
 
