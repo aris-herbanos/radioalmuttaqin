@@ -1,9 +1,9 @@
-import { currentPrayer, minutes, scheduleOffset } from "@/lib/radioClock";
+import { currentPrayer, minutes } from "@/lib/radioClock";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
-// JALUR IMPOR TERKUNCI: Mengunci rute relatif 3 tingkat menuju root folder sanity/lib/client
-import { client } from "../../../sanity/lib/client"; 
+import {getRadioConfig} from "@/lib/radioConfig";
+import {findProgramme, jakartaDay} from "@/lib/schedule";
 
 // 🟢 PERBAIKAN SAKRAL 1: Izinkan Next.js menggunakan static/ISR caching otomatis 
 // agar Vercel Network tidak boros memeras Fluid Active CPU Serverless secara berlebihan.
@@ -125,7 +125,10 @@ const getSecureHeaders = () => {
 // =================================================================
 export async function GET(request: Request) {
   const unavailable = new URL(request.url).searchParams.get("unavailable");
-  let cachedSchedules: any[] = [];
+  const config = await getRadioConfig();
+  const cachedSchedules = [...(config?.schedules ?? [])].sort((a,b)=>minutes(a.startTime)-minutes(b.startTime));
+  const today = jakartaDay(new Date());
+  const guide = { allSchedules: cachedSchedules, scheduleDay: today, scheduleUnavailable: !config };
 
   try {
     const now = new Date();
@@ -182,6 +185,7 @@ export async function GET(request: Request) {
             audio_url: ADZAN_URL,
             elapsed_seconds: prayer.elapsed,
             once: true,
+            ...guide,
           }, { headers: getSecureHeaders() });
         }
       }
@@ -193,56 +197,11 @@ export async function GET(request: Request) {
     // 0. PRIORITAS KASTA 1: DETEKSI JADWAL HYBRID FROM SANITY CMS
     // =================================================================
     try {
-      const sanityQuery = `
-        *[_type == "radioConfig"][0] {
-          radioName,
-          stationTagline,
-          schedules[] {
-            day,
-            eventName,
-            speaker,
-            startTime,
-            endTime,
-            broadcastMode,
-            youtubeVideoId,
-            relayAudioUrl,
-            playlist[] {
-              trackTitle,
-              speaker,
-              audioUrl
-            }
-          }
-        }
-      `;
-      
-      // 🟢 PERBAIKAN SAKRAL 3: Pasang sistem revalidate cache selama 10 detik! 
-      // Langkah ini sangat vital agar Vercel Edge Network menahan request berulang-ulang, 
-      // sehingga kuota bulanan API Sanity antum menjadi super hemat dan terbebas dari ancaman pembekuan akun!
-      const config = await client.fetch(sanityQuery, {}, { next: { revalidate: 10 } });
-
-      if (config && config.schedules && Array.isArray(config.schedules)) {
-        cachedSchedules = [...config.schedules].sort((a, b) => minutes(a.startTime) - minutes(b.startTime));
-
-        const dayFormatter = new Intl.DateTimeFormat('en-US', {
-          timeZone: 'Asia/Jakarta',
-          weekday: 'long'
-        });
-        const currentDayName = dayFormatter.format(now).trim().toLowerCase();
-
-        let activeSchedule = null;
-        let secondsSinceScheduleStarted = 0;
-        for (const schedule of config.schedules) {
-          const offset = scheduleOffset(schedule, currentDayName, currentTotalMinutes);
-          if (offset === null) continue;
-          if (schedule.broadcastMode === "youtube_live" &&
-              (!schedule.youtubeVideoId?.trim() || schedule.youtubeVideoId.trim() === unavailable)) continue;
-          if (schedule.broadcastMode === "relay_stream" && !schedule.relayAudioUrl?.trim()) continue;
-          activeSchedule = schedule;
-          secondsSinceScheduleStarted = offset * 60 + currentSecs;
-          break;
-        }
-
-        if (activeSchedule) {
+      if (config) {
+        const match = findProgramme(config.schedules, today, currentTotalMinutes, unavailable);
+        if (match) {
+          const activeSchedule = match.row;
+          const secondsSinceScheduleStarted = match.offset * 60 + currentSecs;
           const activeScheduleIndex = cachedSchedules.indexOf(activeSchedule);
           const stationName = config.radioName || "Radio Suara Al Muttaqin";
           const ASSUMED_TRACK_DURATION = 3600; 
@@ -259,7 +218,7 @@ export async function GET(request: Request) {
               program_title: stationName,
               audio_url: videoId ? `https://www.youtube.com/watch?v=${videoId}` : null,
               elapsed_seconds: 0,
-              activeScheduleIndex, allSchedules: cachedSchedules
+              activeScheduleIndex, ...guide
             }, { headers: getSecureHeaders() });
           }
 
@@ -275,7 +234,7 @@ export async function GET(request: Request) {
               program_title: stationName,
               audio_url: relayUrl,
               elapsed_seconds: 0,
-              activeScheduleIndex, allSchedules: cachedSchedules
+              activeScheduleIndex, ...guide
             }, { headers: getSecureHeaders() });
           }
 
@@ -298,7 +257,7 @@ export async function GET(request: Request) {
               program_title: stationName,
               audio_url: selectedTrack?.audioUrl || null,
               elapsed_seconds: trackElapsedSeconds,
-              activeScheduleIndex, allSchedules: cachedSchedules
+              activeScheduleIndex, ...guide
             }, { headers: getSecureHeaders() });
           } else {
             const selectedFiller = getVirtualFillerTrack(secondsSinceScheduleStarted);
@@ -313,7 +272,7 @@ export async function GET(request: Request) {
               program_title: activeSchedule.eventName || stationName,
               audio_url: selectedFiller.audio_url,
               elapsed_seconds: selectedFiller.elapsed_seconds,
-              activeScheduleIndex, allSchedules: cachedSchedules
+              activeScheduleIndex, ...guide
             }, { headers: getSecureHeaders() });
           }
         }
@@ -338,7 +297,7 @@ export async function GET(request: Request) {
         elapsed_seconds: currentSecond,
         type: "jingle",
         once: true,
-        allSchedules: cachedSchedules
+        ...guide
       }, { headers: getSecureHeaders() });
     }
 
@@ -365,7 +324,7 @@ export async function GET(request: Request) {
         audio_url: currentFiller.audio_url,
         elapsed_seconds: currentFiller.elapsed_seconds,
         type: "filler",
-        allSchedules: cachedSchedules
+        ...guide
       }, { headers: getSecureHeaders() });
     }
 
@@ -390,7 +349,7 @@ export async function GET(request: Request) {
         audio_url: currentFiller.audio_url,
         elapsed_seconds: currentFiller.elapsed_seconds,
         type: "filler",
-        allSchedules: cachedSchedules
+        ...guide
       }, { headers: getSecureHeaders() });
     }
 
@@ -404,7 +363,7 @@ export async function GET(request: Request) {
       audio_url: currentTrack.audio_url,
       elapsed_seconds: elapsedSeconds,
       type: "main",
-      allSchedules: cachedSchedules
+      ...guide
     }, { headers: getSecureHeaders() });
 
   } catch (error: any) {
@@ -418,7 +377,7 @@ export async function GET(request: Request) {
       audio_url: emergencyFiller.audio_url,
       elapsed_seconds: emergencyFiller.elapsed_seconds,
       type: "fallback",
-      allSchedules: cachedSchedules
+      ...guide
     }, { headers: getSecureHeaders() });
   }
 }

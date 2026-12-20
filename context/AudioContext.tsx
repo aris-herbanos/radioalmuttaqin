@@ -2,16 +2,15 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
+import type { Programme } from "@/lib/schedule";
+
 type Broadcast = {
   active: boolean;
   once?: boolean;
   activeScheduleIndex?: number;
-  allSchedules?: {
-    day: string;
-    startTime: string;
-    endTime: string;
-    eventName: string;
-  }[];
+  scheduleDay?: string;
+  scheduleUnavailable?: boolean;
+  allSchedules?: Programme[];
   type: string;
   title: string;
   artist?: string;
@@ -237,8 +236,13 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           ? new URL(data.audio_url, location.href).href
           : "";
       setBroadcast((previous) =>
-        data.once && !data.allSchedules
-          ? { ...data, allSchedules: previous?.allSchedules }
+        data.scheduleUnavailable || !data.allSchedules
+          ? {
+              ...data,
+              allSchedules: previous?.allSchedules,
+              scheduleDay: data.scheduleDay ?? previous?.scheduleDay,
+              scheduleUnavailable: true,
+            }
           : data,
       );
       clearTimeout(boundaryTimer);

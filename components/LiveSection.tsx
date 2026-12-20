@@ -34,6 +34,8 @@ export default function LiveSection() {
     sleepUntil,
     setSleepUntil,
   } = useAudio();
+  const programme =
+    broadcast?.allSchedules?.[broadcast.activeScheduleIndex ?? -1];
   const previous = useRef(0.8);
   const active = state === "playing" || state === "connecting";
   const Action = active ? Square : Play;
@@ -97,6 +99,11 @@ export default function LiveSection() {
               <Action size={35} fill="currentColor" />
             </button>
           </div>
+          {programme && programme.eventName !== broadcast?.title && (
+            <p className="mb-1 text-sm font-semibold text-teal-200">
+              {programme.eventName}
+            </p>
+          )}
           <h2 className="text-xl font-bold text-balance break-words">
             {broadcast?.title || "Radio Suara Al Muttaqin"}
           </h2>

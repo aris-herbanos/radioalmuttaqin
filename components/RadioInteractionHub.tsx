@@ -3,32 +3,16 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import { mergeMessages } from "@/lib/chatHistory";
-import { Send, RefreshCcw, Radio, Zap, Users, CheckCheck, LogIn } from "lucide-react";
+import { Send, RefreshCcw, Users, CheckCheck, LogIn } from "lucide-react";
 import { sendChatMessage, getChatMessages } from "@/app/actions/chatActions";
-import { useAudio } from "@/context/AudioContext";
+import ProgrammeGuide from "./ProgrammeGuide";
 import Link from "next/link";
 
 
 // 🟢 MANTRA KEAMANAN NEXT.JS: Menjamin Turbopack meloloskan komponen interaksi tanpa optimasi kaku pas build
 export const dynamic = "force-dynamic";
 
-// Fungsi Pembantu Memberikan Icon Unik Berdasarkan Judul Acara Sanity
-const getAcaraIcon = (title: string) => {
-  const t = title.toLowerCase();
-  if (t.includes("kajian") || t.includes("pengajian")) return "📖";
-  if (t.includes("murottal") || t.includes("murotal")) return "🎵";
-  if (t.includes("nasyid")) return "☀️";
-  if (t.includes("keluarga") || t.includes("parenting")) return "🏠";
-  return "💡";
-};
-
 export default function RadioInteractionHub() {
-  const { broadcast } = useAudio();
-  const scheduleData = broadcast?.allSchedules ?? [];
-  const days: Record<string, string> = {
-    everyday: "Setiap hari", sunday: "Minggu", monday: "Senin", tuesday: "Selasa",
-    wednesday: "Rabu", thursday: "Kamis", friday: "Jumat", saturday: "Sabtu",
-  };
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [username, setUsername] = useState("");
@@ -122,41 +106,8 @@ export default function RadioInteractionHub() {
         {/* =========================================================
             JADWAL SIARAN (Panel Kiri - Otomatis Mengikuti Sanity CMS)
             ========================================================= */}
-        <div className="lg:col-span-4 bg-slate-900 rounded-3xl shadow-2xl border-b-4 border-slate-950 flex flex-col overflow-hidden border border-white/5">
-          <div className="p-5 bg-emerald-950 flex items-center justify-between border-b border-emerald-500/30">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-emerald-500/20 rounded-xl">
-                <Radio className="text-emerald-400" size={18} />
-              </div>
-              <h2 className="text-xs font-black text-white uppercase tracking-[0.2em] italic">Jadwal Siaran</h2>
-            </div>
-          </div>
-          
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
-            {scheduleData.length === 0 ? (
-              <p className="text-center text-xs text-slate-500 py-8">{broadcast ? "Jadwal belum tersedia" : "Memuat jadwal…"}</p>
-            ) : (
-              scheduleData.map((prog, index) => {
-                const isLive = broadcast?.activeScheduleIndex === index;
-                return (
-                  <div key={index} className={`flex items-center justify-between p-4 border transition-all rounded-2xl ${
-                    isLive ? "bg-emerald-600 border-emerald-400 shadow-xl scale-[1.01]" : "bg-white/5 border-white/5"
-                  }`}>
-                    <div className="flex items-center gap-4 text-left text-white">
-                      <span className="text-xl">{getAcaraIcon(prog.eventName || "")}</span>
-                      <div>
-                        <p className="text-[9px] font-mono font-black uppercase tracking-widest opacity-50">
-                          {days[prog.day?.toLowerCase()] || prog.day} · {prog.startTime} - {prog.endTime} WIB
-                        </p>
-                        <h4 className="text-xs font-black uppercase italic tracking-tight">{prog.eventName}</h4>
-                      </div>
-                    </div>
-                    {isLive && <Zap size={14} className="text-white animate-pulse" />}
-                  </div>
-                );
-              })
-            )}
-          </div>
+        <div className="lg:col-span-4 min-h-0 min-w-0">
+          <ProgrammeGuide compact />
         </div>
 
         {/* =========================================================
