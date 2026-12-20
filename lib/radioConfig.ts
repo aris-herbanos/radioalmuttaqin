@@ -2,7 +2,7 @@ import { unstable_cache } from "next/cache";
 import { client } from "@/sanity/lib/client";
 import { prepareSchedule, type Programme } from "./schedule";
 
-const published = client.withConfig({ useCdn: true });
+const published = client.withConfig({ useCdn: false });
 const readConfig = unstable_cache(
   async () =>
     published.fetch<{
@@ -20,8 +20,8 @@ const readConfig = unstable_cache(
         signal: AbortSignal.timeout(5500),
       },
     ),
-  ["radio-config-v1", client.config().projectId!, client.config().dataset!],
-  { revalidate: 120 },
+  ["radio-config-v2", client.config().projectId!, client.config().dataset!],
+  { revalidate: 120, tags: ["radio-config"] },
 );
 
 export async function getRadioConfig() {

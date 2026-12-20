@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
+import { event, topic, shouldRefresh } from "@/lib/radioSignal";
+import { supabase } from "@/lib/supabaseClient";
 import type { Programme } from "@/lib/schedule";
 
 type Broadcast = {
@@ -83,6 +85,47 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem("radio-volume", String(value));
     } catch {}
   }
+
+  const reread = useRef<() => void>(() => {});
+  const listening = state === "playing" || state === "connecting";
+  useEffect(() => {
+    if (!listening) return;
+    let closed = false,
+      joined = false,
+      last = 0,
+      timer = 0,
+      nextAllowed = 0;
+    function notify() {
+      if (closed || timer) return;
+      // Coalesce bursts and let Vercel finish invalidating the shared cache.
+      timer = window.setTimeout(
+        () => {
+          timer = 0;
+          nextAllowed = Date.now() + 10000;
+          if (!closed) reread.current();
+        },
+        Math.max(1500 + Math.random() * 1500, nextAllowed - Date.now()),
+      );
+    }
+    const channel = supabase
+      .channel(topic)
+      .on("broadcast", { event }, ({ payload }) => {
+        if (!shouldRefresh(payload, last, Date.now())) return;
+        last = payload.at;
+        notify();
+      })
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          if (joined) notify();
+          joined = true;
+        }
+      });
+    return () => {
+      closed = true;
+      clearTimeout(timer);
+      void supabase.removeChannel(channel);
+    };
+  }, [listening]);
 
   useEffect(() => {
     if (!sleepUntil) return;
@@ -438,6 +481,14 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       }
     }
 
+    reread.current = () => {
+      if (disposed) return;
+      unavailable = "";
+      if (pending) {
+        retryRefresh = true;
+        controller.abort();
+      } else void refresh();
+    };
     command.current = () => (wanted ? pause() : play());
     stop.current = pause;
     audio.onplaying = () => {
