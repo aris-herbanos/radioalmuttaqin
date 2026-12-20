@@ -4,6 +4,13 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 type Broadcast = {
   active: boolean;
+  activeScheduleIndex?: number;
+  allSchedules?: {
+    day: string;
+    startTime: string;
+    endTime: string;
+    eventName: string;
+  }[];
   type: string;
   title: string;
   artist?: string;
@@ -96,6 +103,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     let disposed = false;
     let source = "";
     let videoId = "";
+    let unavailable = "";
+    let retryRefresh = false;
     let generation = 0;
     let pending = false;
     let timeout = 0;
@@ -137,6 +146,15 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     }
 
     function fail() {
+      if (videoId) {
+        unavailable = videoId;
+        videoId = source = "";
+        removeVideo();
+        status(wanted ? "connecting" : "loading");
+        if (pending) retryRefresh = true;
+        else void refresh();
+        return;
+      }
       pause();
       status("error");
     }
@@ -239,7 +257,13 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         if (id) prepareVideo(id);
         status("ready");
       }
-      const elapsed = data.elapsed_seconds;
+      const offset = data.elapsed_seconds;
+      const elapsed =
+        typeof offset === "number" &&
+        audio.duration > 0 &&
+        Number.isFinite(audio.duration)
+          ? offset % audio.duration
+          : offset;
       if (
         !id &&
         data.type !== "relay_stream" &&
@@ -272,12 +296,26 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       controller = new AbortController();
       timeout = window.setTimeout(() => controller.abort(), 12000);
       try {
-        const response = await fetch("/api/get-current-radio", {
+        const query = unavailable
+          ? "?unavailable=" + encodeURIComponent(unavailable)
+          : "";
+        const response = await fetch("/api/get-current-radio" + query, {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error();
         const data = await response.json();
-        if (!disposed) sync(data);
+        if (!disposed && !retryRefresh) {
+          if (
+            unavailable &&
+            data.allSchedules?.length &&
+            !data.allSchedules.some(
+              (s: { youtubeVideoId?: string }) =>
+                s.youtubeVideoId === unavailable,
+            )
+          )
+            unavailable = "";
+          sync(data);
+        }
       } catch {
         if (!disposed && !source) {
           sync({
@@ -290,6 +328,10 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       } finally {
         clearTimeout(timeout);
         pending = false;
+        if (retryRefresh) {
+          retryRefresh = false;
+          void refresh();
+        }
       }
     }
 

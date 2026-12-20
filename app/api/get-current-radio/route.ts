@@ -135,7 +135,8 @@ const getSecureHeaders = () => {
 // =================================================================
 // MAIN HANDLER GET
 // =================================================================
-export async function GET() {
+export async function GET(request: Request) {
+  const unavailable = new URL(request.url).searchParams.get("unavailable");
   let cachedSchedules: any[] = [];
 
   try {
@@ -253,7 +254,7 @@ export async function GET() {
       const config = await client.fetch(sanityQuery, {}, { next: { revalidate: 10 } });
 
       if (config && config.schedules && Array.isArray(config.schedules)) {
-        cachedSchedules = config.schedules;
+        cachedSchedules = [...config.schedules].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
 
         const dayFormatter = new Intl.DateTimeFormat('en-US', {
           timeZone: 'Asia/Jakarta',
@@ -271,6 +272,8 @@ export async function GET() {
           const sDay = (schedule.day || '').trim().toLowerCase();
           const isDayMatch = sDay === 'everyday' || sDay === currentDayName;
 
+          if (schedule.broadcastMode === "youtube_live" &&
+              (!schedule.youtubeVideoId?.trim() || schedule.youtubeVideoId.trim() === unavailable)) continue;
           if (isTimeMatch && isDayMatch) {
             activeSchedule = schedule;
             break;
@@ -278,6 +281,7 @@ export async function GET() {
         }
 
         if (activeSchedule) {
+          const activeScheduleIndex = cachedSchedules.indexOf(activeSchedule);
           const stationName = config.radioName || "Radio Suara Al Muttaqin";
           const startMinutes = timeToMinutes(activeSchedule.startTime);
           const secondsSinceScheduleStarted = ((currentTotalMinutes - startMinutes) * 60) + currentSecs;
@@ -295,7 +299,7 @@ export async function GET() {
               program_title: stationName,
               audio_url: videoId ? `https://www.youtube.com/watch?v=${videoId}` : null,
               elapsed_seconds: 0,
-              allSchedules: cachedSchedules
+              activeScheduleIndex, allSchedules: cachedSchedules
             }, { headers: getSecureHeaders() });
           }
 
@@ -311,7 +315,7 @@ export async function GET() {
               program_title: stationName,
               audio_url: relayUrl,
               elapsed_seconds: 0,
-              allSchedules: cachedSchedules
+              activeScheduleIndex, allSchedules: cachedSchedules
             }, { headers: getSecureHeaders() });
           }
 
@@ -333,7 +337,7 @@ export async function GET() {
               program_title: stationName,
               audio_url: selectedTrack?.audioUrl || null,
               elapsed_seconds: trackElapsedSeconds,
-              allSchedules: cachedSchedules
+              activeScheduleIndex, allSchedules: cachedSchedules
             }, { headers: getSecureHeaders() });
           } else {
             const totalFillerTracks = FILLER_PLAYLIST.length;
@@ -353,7 +357,7 @@ export async function GET() {
               program_title: activeSchedule.eventName || stationName,
               audio_url: selectedFiller.url,
               trackElapsedSeconds: trackElapsedSeconds,
-              allSchedules: cachedSchedules
+              activeScheduleIndex, allSchedules: cachedSchedules
             }, { headers: getSecureHeaders() });
           }
         }

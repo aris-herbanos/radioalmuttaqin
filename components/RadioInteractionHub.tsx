@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { Send, RefreshCcw, Radio, Zap, Users, CheckCheck, LogIn } from "lucide-react";
 import { sendChatMessage, getChatMessages } from "@/app/actions/chatActions";
+import { useAudio } from "@/context/AudioContext";
 import Link from "next/link";
 
 // Inisialisasi Supabase Client dengan jaminan Non-Crash
@@ -26,8 +27,12 @@ const getAcaraIcon = (title: string) => {
 };
 
 export default function RadioInteractionHub() {
-  const [currentPlaylist, setCurrentPlaylist] = useState<string>("");
-  const [scheduleData, setScheduleData] = useState<any[]>([]); // 🟢 DINAMIS: Menampung jadwal siaran otomatis dari Sanity
+  const { broadcast } = useAudio();
+  const scheduleData = broadcast?.allSchedules ?? [];
+  const days: Record<string, string> = {
+    everyday: "Setiap hari", sunday: "Minggu", monday: "Senin", tuesday: "Selasa",
+    wednesday: "Rabu", thursday: "Kamis", friday: "Jumat", saturday: "Sabtu",
+  };
   const [messages, setMessages] = useState<any[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [username, setUsername] = useState("");
@@ -36,30 +41,7 @@ export default function RadioInteractionHub() {
   
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  // Fungsi Sinkronisasi Mengambil Data Lagu Aktif Sekaligus Rangkaian Jadwal Sanity CMS
-  const syncVirtualRadioName = useCallback(async () => {
-    try {
-      const res = await fetch("/api/get-current-radio", { cache: "no-store" });
-      const data = await res.json();
-      
-      if (data && data.active) {
-        setCurrentPlaylist(data.title);
-      } else {
-        setCurrentPlaylist("");
-      }
-
-      // Amankan data array jadwal Sanity dari API
-      if (data && data.allSchedules && Array.isArray(data.allSchedules)) {
-        setScheduleData(data.allSchedules);
-      }
-    } catch (e) {
-      console.error("Gagal sinkronisasi nama playlist virtual:", e);
-    }
-  }, []);
-
   useEffect(() => {
-    syncVirtualRadioName();
-    
     const load = async () => {
       const data = await getChatMessages();
       setMessages(data || []);
@@ -93,14 +75,14 @@ export default function RadioInteractionHub() {
         });
       }).subscribe();
 
-    const interval = setInterval(syncVirtualRadioName, 30000);
+
 
     return () => { 
       subscription.unsubscribe();
       supabase.removeChannel(channel); 
-      clearInterval(interval);
+
     };
-  }, [syncVirtualRadioName]);
+  }, []);
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -152,14 +134,10 @@ export default function RadioInteractionHub() {
           
           <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
             {scheduleData.length === 0 ? (
-              <p className="text-center text-xs text-slate-500 py-8">Memuat data siaran Sanity...</p>
+              <p className="text-center text-xs text-slate-500 py-8">{broadcast ? "Jadwal belum tersedia" : "Memuat jadwal…"}</p>
             ) : (
               scheduleData.map((prog, index) => {
-                const isLive = currentPlaylist && (
-                  currentPlaylist.toLowerCase().includes(prog.eventName?.toLowerCase()) ||
-                  prog.eventName?.toLowerCase().includes(currentPlaylist.toLowerCase())
-                );
-
+                const isLive = broadcast?.activeScheduleIndex === index;
                 return (
                   <div key={index} className={`flex items-center justify-between p-4 border transition-all rounded-2xl ${
                     isLive ? "bg-emerald-600 border-emerald-400 shadow-xl scale-[1.01]" : "bg-white/5 border-white/5"
@@ -168,7 +146,7 @@ export default function RadioInteractionHub() {
                       <span className="text-xl">{getAcaraIcon(prog.eventName || "")}</span>
                       <div>
                         <p className="text-[9px] font-mono font-black uppercase tracking-widest opacity-50">
-                          {prog.startTime} - {prog.endTime}
+                          {days[prog.day?.toLowerCase()] || prog.day} · {prog.startTime} - {prog.endTime} WIB
                         </p>
                         <h4 className="text-xs font-black uppercase italic tracking-tight">{prog.eventName}</h4>
                       </div>

@@ -36,7 +36,7 @@ async function getRadioSchedules() {
   `;
   try {
     const data = await client.fetch(query, {}, { cache: 'no-store' });
-    return data?.schedules || [];
+    return (data?.schedules || []).sort((a: {startTime: string}, b: {startTime: string}) => (a.startTime || "").localeCompare(b.startTime || ""));
   } catch (error) {
     console.error("Gagal menyinkronkan jadwal dari Sanity:", error);
     return [];
@@ -58,7 +58,7 @@ export default async function JadwalPage() {
           </h1>
           <div className="h-1 w-24 bg-cyan-400 mx-auto mt-4 rounded-full shadow-[0_0_15px_rgba(0,242,255,0.8)]" />
           <p className="mt-6 text-emerald-200/80 font-medium">
-            Program rutin Radio Suara Al Muttaqin Purwokerto untuk menginspirasi hati Anda.
+            Program rutin Radio Suara Al Muttaqin Jepara untuk menginspirasi hati Anda.
           </p>
         </div>
 
