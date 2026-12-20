@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { currentPrayer, scheduleOffset } from "./radioClock";
+import { currentPrayer, scheduleOffset, radioCheckDelay } from "./radioClock";
 
 test("Isha uses the API spelling, ends after the recording, and missing fields never mean midnight", () => {
   const times = { Isha: "19:06" };
@@ -27,5 +27,31 @@ test("daytime schedules are start-inclusive and end-exclusive", () => {
   assert.equal(
     scheduleOffset({ ...schedule, startTime: "" }, "friday", 375),
     null,
+  );
+});
+
+test("idle polling backs off, but prepares the next show before the hour", () => {
+  const rows = [{ startTime: "06:00", endTime: "07:00" }];
+  assert.equal(radioCheckDelay(rows, {}, 370, 0, true), 180);
+  for (let sec = 0; sec < 60; sec++) {
+    for (let step = 2; step <= 4; step++) {
+      const wait = radioCheckDelay(rows, {}, 360 - step, sec, false);
+      assert.ok(wait > 0 && wait <= step * 60 - sec - 40);
+    }
+  }
+});
+test("prayer, jingle and hourly playlist changes wake the player", () => {
+  assert.equal(radioCheckDelay([], { Asr: "15:01" }, 900, 50, true), 10);
+  assert.equal(radioCheckDelay([], { Asr: "15:01" }, 904, 40, true), 4);
+  assert.equal(radioCheckDelay([], {}, 904, 50, false), 10);
+  assert.equal(
+    radioCheckDelay(
+      [{ startTime: "14:30", endTime: "17:00" }],
+      {},
+      929,
+      50,
+      true,
+    ),
+    10,
   );
 });

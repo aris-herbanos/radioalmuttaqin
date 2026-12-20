@@ -53,3 +53,39 @@ export function currentPrayer(
   }
   return null;
 }
+
+// Seconds to the next useful check. Prepare Sanity transitions in the last
+// minute and keep exact refreshes for prayer, jingles and hourly tracks.
+export function radioCheckDelay(
+  rows: { startTime: string; endTime: string }[],
+  timings: Record<string, string>,
+  minute: number,
+  second: number,
+  scheduled: boolean,
+) {
+  const prayer = currentPrayer(timings, minute * 60 + second);
+  if (prayer) return 224 - prayer.elapsed;
+  let delay = 180;
+  for (let step = 1; step <= 4; step++) {
+    const target = (minute + step) % 1440;
+    const delta = step * 60 - second;
+    if (
+      (!scheduled && target % 5 === 0 && target % 60 !== 0) ||
+      currentPrayer(timings, target * 60) ||
+      target === 0
+    ) {
+      delay = Math.min(delay, delta);
+    }
+    for (const row of rows) {
+      const start = minutes(row.startTime);
+      const end = row.endTime === "24:00" ? 0 : minutes(row.endTime);
+      if (target === start || target === end) {
+        // nextMinuteChange already handles a boundary in this minute.
+        if (step > 1) delay = Math.min(delay, delta - 40);
+      } else if (scheduled && (target - start) % 60 === 0) {
+        delay = Math.min(delay, delta);
+      }
+    }
+  }
+  return delay;
+}

@@ -1,9 +1,11 @@
+import { unstable_cache } from "next/cache";
 import { client } from "@/sanity/lib/client";
 import { prepareSchedule, type Programme } from "./schedule";
 
-export async function getRadioConfig() {
-  try {
-    const config = await client.fetch<{
+const published = client.withConfig({ useCdn: true });
+const readConfig = unstable_cache(
+  async () =>
+    published.fetch<{
       radioName?: string;
       schedules?: Programme[];
     } | null>(
@@ -14,10 +16,17 @@ export async function getRadioConfig() {
       {},
       {
         perspective: "published",
-        next: { revalidate: 10 },
+        cache: "no-store",
         signal: AbortSignal.timeout(5500),
       },
-    );
+    ),
+  ["radio-config-v1", client.config().projectId!, client.config().dataset!],
+  { revalidate: 120 },
+);
+
+export async function getRadioConfig() {
+  try {
+    const config = await readConfig();
     return {
       radioName: config?.radioName,
       schedules: prepareSchedule(config?.schedules ?? []),

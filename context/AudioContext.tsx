@@ -5,6 +5,8 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Programme } from "@/lib/schedule";
 
 type Broadcast = {
+  checkIn?: number;
+  remaining?: number;
   serverTime?: number;
   nextChange?: { at: number; day: string; broadcast: Broadcast | null } | null;
   active: boolean;
@@ -111,6 +113,26 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     let boundaryTimer = 0;
     let scheduleTimer = 0;
     let lastChange = 0;
+    let poll = 0;
+    let lastRead = 0;
+    let failures = 0;
+    function wake() {
+      if (
+        !disposed &&
+        (wanted || !document.hidden) &&
+        Date.now() - lastRead >= 10000
+      )
+        void refresh();
+    }
+    function planRead(ms: number) {
+      clearTimeout(poll);
+      poll = window.setTimeout(
+        () => {
+          if (wanted || !document.hidden) void refresh();
+        },
+        Math.max(1000, ms),
+      );
+    }
     let pending = false;
     let timeout = 0;
     let connectionTimer = 0;
@@ -168,6 +190,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       if (wanted || disposed) return;
       wanted = true;
       status("connecting");
+      if (Date.now() - lastRead > 15000) void refresh();
       if (!source) {
         void refresh();
         return;
@@ -353,6 +376,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     async function refresh() {
       if (pending || disposed) return;
       pending = true;
+      clearTimeout(poll);
       controller = new AbortController();
       timeout = window.setTimeout(() => controller.abort(), 12000);
       try {
@@ -382,11 +406,20 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
             );
             return;
           }
+          failures = 0;
+          lastRead = Date.now();
+          const lag = data.serverTime ? lastRead - data.serverTime : 0;
+          const delay = Math.min(
+            data.checkIn ?? 30,
+            data.remaining ?? Infinity,
+          );
+          planRead(delay * 1000 - (Math.abs(lag) < 5000 ? lag : 0) + 150);
           scheduleChange(data);
           sync(data);
         }
       } catch {
-        if (retryRefresh) return;
+        if (retryRefresh || disposed) return;
+        planRead(Math.min(120000, 15000 * 2 ** failures++));
         if (!disposed && !source) {
           sync({
             active: true,
@@ -428,17 +461,17 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
     session?.setActionHandler("pause", pause);
     session?.setActionHandler("stop", pause);
     void refresh();
-    window.addEventListener("online", refresh);
-    document.addEventListener("visibilitychange", refresh);
-    const poll = window.setInterval(refresh, 15000);
+    window.addEventListener("online", wake);
+    document.addEventListener("visibilitychange", wake);
+
     return () => {
       disposed = true;
       controller.abort();
       clearTimeout(timeout);
-      clearInterval(poll);
+      clearTimeout(poll);
       clearTimeout(scheduleTimer);
-      window.removeEventListener("online", refresh);
-      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("online", wake);
+      document.removeEventListener("visibilitychange", wake);
       clearTimeout(boundaryTimer);
       audio.onplaying = audio.onwaiting = audio.onerror = audio.onended = null;
       audio.pause();

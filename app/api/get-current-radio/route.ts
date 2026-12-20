@@ -1,4 +1,4 @@
-import { currentPrayer, minutes } from "@/lib/radioClock";
+import { currentPrayer, minutes, radioCheckDelay } from "@/lib/radioClock";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 
@@ -118,6 +118,7 @@ function getVirtualFillerTrack(gapSeconds: number) {
       return {
         title: track.title || titleFromAudioUrl(track.url),
         audio_url: track.url,
+        remaining: track.duration - (virtualTimeline - accumulatedTime),
         elapsed_seconds: virtualTimeline - accumulatedTime,
       };
     }
@@ -229,6 +230,7 @@ function programmeSource(
       artist: activeSchedule.speaker || "Pondok Pesantren Al Muttaqin",
       program_title: activeSchedule.eventName || stationName,
       audio_url: selectedFiller.audio_url,
+      remaining: selectedFiller.remaining,
       elapsed_seconds: selectedFiller.elapsed_seconds,
       activeScheduleIndex,
     };
@@ -249,7 +251,11 @@ export async function GET(request: Request) {
     day: string;
     broadcast: ReturnType<typeof programmeSource> | null;
   } | null = null;
+  let checkIn = 60;
   const guide = {
+    get checkIn() {
+      return checkIn;
+    },
     get nextChange() {
       return nextChange;
     },
@@ -312,6 +318,7 @@ export async function GET(request: Request) {
           timings &&
           currentPrayer(timings, currentTotalMinutes * 60 + currentSecs);
         if (prayer) {
+          checkIn = 224 - prayer.elapsed;
           return NextResponse.json(
             {
               active: true,
@@ -373,6 +380,13 @@ export async function GET(request: Request) {
           currentTotalMinutes,
           unavailable,
         );
+        checkIn = radioCheckDelay(
+          cachedSchedules,
+          timings,
+          currentTotalMinutes,
+          currentSecs,
+          !!match,
+        );
         if (match) {
           return NextResponse.json(
             {
@@ -415,6 +429,7 @@ export async function GET(request: Request) {
           audio_url: JINGLE_URL,
           elapsed_seconds: currentSecond,
           type: "jingle",
+          remaining: JINGLE_DURATION - currentSecond,
           once: true,
           ...guide,
         },
@@ -447,6 +462,7 @@ export async function GET(request: Request) {
           title: currentFiller.title,
           program_title: "Audio Cadangan",
           audio_url: currentFiller.audio_url,
+          remaining: currentFiller.remaining,
           elapsed_seconds: currentFiller.elapsed_seconds,
           type: "filler",
           ...guide,
@@ -476,6 +492,7 @@ export async function GET(request: Request) {
           title: currentFiller.title,
           program_title: "Audio Cadangan (Jeda)",
           audio_url: currentFiller.audio_url,
+          remaining: currentFiller.remaining,
           elapsed_seconds: currentFiller.elapsed_seconds,
           type: "filler",
           ...guide,
@@ -495,6 +512,7 @@ export async function GET(request: Request) {
         audio_url: currentTrack.audio_url,
         elapsed_seconds: elapsedSeconds,
         type: "main",
+        remaining: allowedDuration - elapsedSeconds,
         ...guide,
       },
       { headers: getSecureHeaders() },
@@ -509,6 +527,7 @@ export async function GET(request: Request) {
         title: emergencyFiller.title,
         program_title: "Audio Cadangan (Emergency)",
         audio_url: emergencyFiller.audio_url,
+        remaining: emergencyFiller.remaining,
         elapsed_seconds: emergencyFiller.elapsed_seconds,
         type: "fallback",
         ...guide,
