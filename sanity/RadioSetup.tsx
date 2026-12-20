@@ -64,7 +64,7 @@ export default function RadioSetup() {
           apiVersion: "v2025-08-04",
           httpMethod: "POST",
           includeDrafts: false,
-          includeVersions: false,
+          includeAllVersions: false,
           headers: { "X-Radio-Hook": token },
           rule: {
             on: ["create", "update", "delete"],
@@ -79,16 +79,27 @@ export default function RadioSetup() {
         headers: { "X-Radio-Hook": token },
         body: "{}",
       });
-      if (!test.ok) throw Error();
+      if (!test.ok)
+        throw Object.assign(new Error(), { statusCode: test.status });
       setMessage(
         "Webhook terdaftar. Supabase menerima notifikasi uji. Silakan publikasikan jadwal.",
       );
     } catch (err) {
-      const code = (err as {statusCode?: number})?.statusCode;
-      const detail = code ? "HTTP " + code : err instanceof Error ? err.name : "Error";
+      const code = (err as { statusCode?: number })?.statusCode;
+      const detail =
+        code === 400 && err instanceof Error
+          ? err.message.replace(/[a-f0-9]{32,}/gi, "[redacted]").slice(0, 200)
+          : code
+            ? "HTTP " + code
+            : err instanceof Error
+              ? err.name
+              : "Error";
       setMessage(
         "Gagal " +
-          stage + " (" + detail + ")" +
+          stage +
+          " (" +
+          detail +
+          ")" +
           ". Gunakan akun administrator di www.radioalmuttaqin.com/studio dan periksa izin webhook serta kuota proyek.",
       );
     } finally {
