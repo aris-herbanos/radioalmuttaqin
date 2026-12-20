@@ -18,7 +18,7 @@ declare module "next-auth" {
 }
 
 // 2. Definisikan opsi konfigurasi secara eksplisit
-export const authOptions: NextAuthOptions = {
+const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   providers: [
     GoogleProvider({
