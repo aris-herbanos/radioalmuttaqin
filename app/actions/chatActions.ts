@@ -2,70 +2,51 @@
 
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-
-// 🟢 SOLUSI MUTLAK: Copas langsung token panjang Service Role rahasia antum dari dashboard Vercel/Supabase ke sini
-const supabaseServiceKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhc2Zyc3RjZWp1aXB6dHJqaXhpIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc4MDA0NDk0MywiZXhwIjoyMDk1NjIwOTQzfQ.jWE2626XaKS5YgWQzd8Zo9LzLFzweojPTn3LqWFs5z4"; 
-
-// Membuat client admin bypass RLS tingkat tinggi
-const supabaseAdmin = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: {
-    persistSession: false,
-  },
-});
-
-/**
- * 🚀 FUNGSI KIRIM PESAN DAKWAH (SERVER-SIDE)
- */
-export async function sendChatMessage(username: string, message: string) {
-  if (!username.trim() || !message.trim()) {
-    return { success: false, error: "Nama dan pesan tidak boleh kosong." };
-  }
-
-  try {
-    // Menembak langsung tembus RLS menggunakan Kunci Master Admin
-    const { data, error } = await supabaseAdmin
-      .from("chat_messages")
-      .insert([
-        {
-          username: username.trim(),
-          message: message.trim(),
-          created_at: new Date().toISOString(),
-        }
-      ])
-      .select();
-
-    if (error) {
-      console.error("💥 Supabase Insert Error:", error.message);
-      return { success: false, error: error.message };
-    }
-
-    return { success: true, data: data[0] };
-  } catch (error: any) {
-    console.error("💥 Database Insert Error:", error);
-    return { success: false, error: "Gagal menyuntikkan pesan ke database." };
-  }
+function database() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
 }
 
-/**
- * 🚀 FUNGSI AMBIL DATA PESAN CHAT KOMUNITAS
- */
+const fields = "id,username,message,created_at";
+
+export async function sendChatMessage(accessToken: string, message: string) {
+  const loginError = { success: false, error: "Silakan masuk kembali untuk mengirim pesan." } as const;
+  if (!accessToken || typeof accessToken !== "string") return loginError;
+  if (typeof message !== "string" || !message.trim() || message.trim().length > 1000) {
+    return { success: false, error: "Pesan harus berisi 1–1000 karakter." } as const;
+  }
+
+  try {
+    const db = database();
+    const { data: { user }, error: authError } = await db.auth.getUser(accessToken);
+    if (authError || !user) return loginError;
+    const profile = user.user_metadata;
+    const username = [profile?.full_name, profile?.name].find(
+      value => typeof value === "string" && value.trim()
+    )?.trim() || "Jemaah Al Muttaqin";
+    const { data, error } = await db.from("chat_messages")
+      .insert({ username, message: message.trim(), created_at: new Date().toISOString() })
+      .select(fields).single();
+    if (!error && data) return { success: true, data } as const;
+  } catch {
+    // Keep database and authentication details out of client responses.
+  }
+  return { success: false, error: "Pesan belum terkirim. Silakan coba lagi." } as const;
+}
+
 export async function getChatMessages() {
   try {
-    const { data, error } = await supabaseAdmin
-      .from("chat_messages")
-      .select("*")
-      .order("created_at", { ascending: true })
+    const { data, error } = await database().from("chat_messages")
+      .select(fields)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
       .limit(50);
-
-    if (error) {
-      console.error("💥 Supabase Fetch Error Chat:", error.message);
-      return [];
-    }
-
-    return data || [];
-  } catch (error) {
-    console.error("💥 Fetch Error Chat:", error);
-    return [];
+    if (!error && data) return data.reverse();
+  } catch {
+    // A later realtime connection can refresh the history.
   }
+  return [];
 }

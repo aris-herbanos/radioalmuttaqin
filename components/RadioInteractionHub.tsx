@@ -1,17 +1,13 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabaseClient";
+import { mergeMessages } from "@/lib/chatHistory";
 import { Send, RefreshCcw, Radio, Zap, Users, CheckCheck, LogIn } from "lucide-react";
 import { sendChatMessage, getChatMessages } from "@/app/actions/chatActions";
 import { useAudio } from "@/context/AudioContext";
 import Link from "next/link";
 
-// Inisialisasi Supabase Client dengan jaminan Non-Crash
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 // 🟢 MANTRA KEAMANAN NEXT.JS: Menjamin Turbopack meloloskan komponen interaksi tanpa optimasi kaku pas build
 export const dynamic = "force-dynamic";
@@ -37,6 +33,7 @@ export default function RadioInteractionHub() {
   const [newMessage, setNewMessage] = useState("");
   const [username, setUsername] = useState("");
   const [user, setUser] = useState<any>(null);
+  const [connected, setConnected] = useState(false);
   const [isSending, setIsSending] = useState(false);
   
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -44,7 +41,7 @@ export default function RadioInteractionHub() {
   useEffect(() => {
     const load = async () => {
       const data = await getChatMessages();
-      setMessages(data || []);
+      setMessages(prev => mergeMessages(prev, data));
     };
     load();
 
@@ -69,11 +66,11 @@ export default function RadioInteractionHub() {
     // REALTIME HUB: Sinkronisasi alur data pesan baru tanpa refresh
     const channel = supabase.channel("live_chat_radio")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, (p) => {
-        setMessages((prev) => {
-          if (prev.find(m => m.id === p.new.id)) return prev;
-          return [...prev, p.new];
-        });
-      }).subscribe();
+        setMessages(prev => mergeMessages(prev, [p.new]));
+      }).subscribe((status) => {
+        setConnected(status === "SUBSCRIBED");
+        if (status === "SUBSCRIBED") void load();
+      });
 
 
 
@@ -98,14 +95,17 @@ export default function RadioInteractionHub() {
     const messageContent = newMessage.trim();
 
     try {
-      const result = await sendChatMessage(username, messageContent);
-      
-      if (result && (result.success || !result.error)) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Silakan masuk kembali untuk mengirim pesan.");
+        return;
+      }
+      const result = await sendChatMessage(session.access_token, messageContent);
+      if (result.success) {
         setNewMessage("");
-        const freshData = await getChatMessages();
-        setMessages(freshData || []);
+        setMessages(prev => mergeMessages(prev, [result.data]));
       } else {
-        alert(`Gagal kirim pesan: ${result?.error || "Terjadi kendala interaksi server."}`);
+        alert(result.error);
       }
     } catch (err) {
       console.error("💥 Eror pengiriman pesan dakwah:", err);
@@ -162,7 +162,7 @@ export default function RadioInteractionHub() {
         {/* =========================================================
             LIVE CHAT (Panel Kanan - Gaya WhatsApp Premium)
             ========================================================= */}
-        <div className="lg:col-span-8 bg-[#efeae2] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 relative">
+        <div id="chat" className="scroll-mt-24 h-[560px] lg:h-auto lg:col-span-8 bg-[#efeae2] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 relative">
           <div className="p-4 bg-[#075e54] flex items-center justify-between shadow-md z-10">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-emerald-800 rounded-full flex items-center justify-center border border-white/10 shadow-inner">
@@ -170,7 +170,7 @@ export default function RadioInteractionHub() {
               </div>
               <div className="text-left">
                 <h2 className="text-sm font-bold text-white leading-none tracking-tight">Komunitas Penggemar Radio Al Muttaqin</h2>
-                <p className="text-[10px] text-emerald-300 font-medium mt-1 animate-pulse">● Online Sekarang</p>
+                <p className="text-[10px] text-emerald-300 font-medium mt-1 animate-pulse">{connected ? "● Terhubung" : "Chat langsung belum terhubung"}</p>
               </div>
             </div>
           </div>
@@ -237,7 +237,7 @@ export default function RadioInteractionHub() {
                 <input
                   type="text" 
                   placeholder="Tulis pesan dakwah di sini..." 
-                  value={newMessage} 
+                  maxLength={1000} value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   disabled={isSending}
                   className="flex-1 px-4 py-3 bg-white border-none rounded-xl text-[13px] text-slate-800 outline-none focus:ring-1 focus:ring-emerald-500 transition-all shadow-sm"

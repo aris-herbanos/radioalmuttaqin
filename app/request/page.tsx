@@ -9,7 +9,10 @@ export default function PublicRequestPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(formData: FormData) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isSubmitting) return;
+    const formData = new FormData(event.currentTarget);
     setIsSubmitting(true);
     setError(null);
     
@@ -18,7 +21,7 @@ export default function PublicRequestPage() {
       if (result.success) {
         setIsSuccess(true);
       } else {
-        setError("Gagal mengirim request. Coba lagi nanti ya.");
+        setError(result.error || "Gagal mengirim request. Coba lagi nanti ya.");
       }
     } catch (err) {
       setError("Terjadi kesalahan koneksi ke server.");
@@ -56,7 +59,7 @@ export default function PublicRequestPage() {
           <p className="text-emerald-600 font-medium mt-1">Nasyid • Murottal • Ceramah</p>
         </div>
 
-        <form action={handleSubmit} className="bg-white p-8 md:p-10 rounded-[3rem] shadow-2xl border border-emerald-100 space-y-6 relative overflow-hidden">
+        <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-[3rem] shadow-2xl border border-emerald-100 space-y-6 relative overflow-hidden">
           {error && (
             <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold border border-red-100 animate-bounce">
               ⚠️ {error}
@@ -66,7 +69,7 @@ export default function PublicRequestPage() {
           <div>
             <label className="block text-xs font-black text-emerald-900 mb-2 uppercase tracking-widest">Nama Lengkap</label>
             <input 
-              name="name" 
+              name="name" maxLength={100}
               required 
               placeholder="Contoh: Akhi Fulan"
               className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 outline-none transition-all font-medium"
@@ -91,7 +94,7 @@ export default function PublicRequestPage() {
           <div>
             <label className="block text-xs font-black text-emerald-900 mb-2 uppercase tracking-widest">Judul (Nasyid/Surah/Kajian)</label>
             <input 
-              name="song_title"  /* DIUBAH: Sesuai dengan kolom di Prisma */
+              name="song_title" maxLength={200}  /* DIUBAH: Sesuai dengan kolom di Prisma */
               required 
               placeholder="Judul atau Nama Qori/Ustadz"
               className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 outline-none transition-all font-medium"
@@ -101,7 +104,7 @@ export default function PublicRequestPage() {
           <div>
             <label className="block text-xs font-black text-emerald-900 mb-2 uppercase tracking-widest">Pesan / Salam (Opsional)</label>
             <textarea 
-              name="message" 
+              name="message" maxLength={1000}
               rows={3}
               placeholder="Tuliskan salam atau pesan antum di sini..."
               className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 outline-none transition-all font-medium"

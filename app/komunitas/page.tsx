@@ -1,4 +1,4 @@
-"use client";
+
 import Link from "next/link";
 
 export default function KomunitasPage() {
@@ -8,21 +8,21 @@ export default function KomunitasPage() {
       desc: "Kumpulan rekaman murottal dan kajian eksklusif harian.", 
       icon: "✈️", 
       color: "bg-sky-500",
-      link: "#" 
+      link: process.env.COMMUNITY_TELEGRAM_URL
     },
     { 
       name: "WhatsApp Grup", 
       desc: "Diskusi hangat seputar parenting dan adab harian santri.", 
       icon: "💬", 
       color: "bg-emerald-500",
-      link: "#" 
+      link: process.env.COMMUNITY_WHATSAPP_URL
     },
     { 
       name: "YouTube Channel", 
       desc: "Live streaming kajian rutin Ust. Sartono dan ustadz pondok.", 
       icon: "🎬", 
       color: "bg-red-500",
-      link: "#" 
+      link: process.env.COMMUNITY_YOUTUBE_URL
     },
   ];
 
@@ -58,16 +58,20 @@ export default function KomunitasPage() {
               <p className="text-emerald-100/60 text-sm leading-relaxed mb-8">
                 {social.desc}
               </p>
-              <Link 
+              {social.link ? <Link
                 href={social.link}
                 className="inline-flex items-center gap-2 text-cyan-400 font-bold uppercase text-xs tracking-widest hover:text-white transition-colors"
               >
                 Gabung Sekarang <span>→</span>
-              </Link>
+              </Link> : <span className="text-sm text-emerald-100">Tautan belum tersedia</span>}
             </div>
           ))}
         </div>
 
+        <div className="mt-8 flex flex-wrap justify-center gap-5 text-teal-200 underline">
+          <Link href="/#chat">Buka chat pendengar</Link>
+          <Link href="/request">Kirim permintaan siaran</Link>
+        </div>
         {/* Mitra Media Section - OnIslam */}
         <div className="mt-20">
           <div className="bg-gradient-to-r from-emerald-900/40 to-cyan-900/40 backdrop-blur-md border border-white/5 p-10 rounded-[3rem] flex flex-col md:flex-row items-center justify-between gap-10">

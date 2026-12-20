@@ -1,16 +1,13 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { createClient } from "@supabase/supabase-js";
+import { supabase } from "@/lib/supabaseClient";
+import { mergeMessages } from "@/lib/chatHistory";
 import { Send, User, MessageSquare, Volume2, RefreshCcw, LogIn } from "lucide-react";
 import { useAudio } from "@/context/AudioContext";
 import { sendChatMessage, getChatMessages } from "@/app/actions/chatActions";
 import Link from "next/link";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 export default function LiveChat() {
   const { isPlaying } = useAudio();
@@ -38,7 +35,7 @@ export default function LiveChat() {
     setIsLoading(true);
     try {
       const data = await getChatMessages();
-      setMessages(data || []);
+      setMessages(prev => mergeMessages(prev, data));
     } catch (err) {
       console.error("💥 Gagal memuat pesan chat:", err);
     } finally {
@@ -72,11 +69,7 @@ export default function LiveChat() {
       .on("postgres_changes", 
         { event: "INSERT", schema: "public", table: "chat_messages" }, 
         (payload) => {
-          setMessages((prev) => {
-            const exists = prev.find(m => m.id === payload.new.id);
-            if (exists) return prev;
-            return [...prev, payload.new];
-          });
+          setMessages(prev => mergeMessages(prev, [payload.new]));
           if (audioRef.current && !isMuted) {
             audioRef.current.play().catch(() => {});
           }
@@ -107,15 +100,17 @@ export default function LiveChat() {
 
     // 🟢 INTEGRASI SERVER ACTION BERSAFETY TINGGI
     try {
-      const result = await sendChatMessage(username, messageContent);
-
-      if (result && result.success) {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        alert("Silakan masuk kembali untuk mengirim pesan.");
+        return;
+      }
+      const result = await sendChatMessage(session.access_token, messageContent);
+      if (result.success) {
         setNewMessage("");
-        // Load data ulang secara pasif agar daftar chat tersinkron rapi dari pelayan DB
-        const freshData = await getChatMessages();
-        setMessages(freshData || []);
+        setMessages(prev => mergeMessages(prev, [result.data]));
       } else {
-        alert("Waduh Fal, gagal kirim pesan. Periksa RLS tabel chat_messages antum di Supabase!");
+        alert(result.error);
       }
     } catch (err) {
       console.error("💥 Kendala pengiriman chat:", err);
@@ -215,7 +210,7 @@ export default function LiveChat() {
                   <input
                     type="text" 
                     placeholder="Tulis pesan dakwah antum di sini..." 
-                    value={newMessage}
+                    maxLength={1000} value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
                     className="flex-1 px-6 py-4 bg-white border border-slate-200 rounded-2xl text-[12px] font-medium text-slate-800 outline-none focus:ring-4 focus:ring-emerald-500/5 focus:border-emerald-500/30 transition-all placeholder:text-slate-300"
                     required

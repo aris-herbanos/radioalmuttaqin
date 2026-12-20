@@ -17,6 +17,13 @@ export async function submitRequest(formData: FormData) {
       };
     }
 
+    if (!["Nasyid", "Murottal", "Ceramah"].includes(category)) {
+      return { success: false, error: "Pilih kategori yang tersedia." };
+    }
+    if (name.length > 100 || song_title.length > 200 || message.length > 1000) {
+      return { success: false, error: "Nama, judul, atau pesan terlalu panjang." };
+    }
+
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!
