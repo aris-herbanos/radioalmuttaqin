@@ -1,9 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import LivePlayer from "@/components/LivePlayer";
 import { Providers } from "@/components/Providers";
 import LayoutWrapper from "@/components/LayoutWrapper"; // Wrapper kondisional cerdas antum
 
@@ -148,17 +145,11 @@ export default function RootLayout({
         
         {/* Wrapper Global Providers (Audio State & Session) */}
         <Providers>
-          
           {/* 🚀 LAYOUT CONTENT LAYER: Menangani siklus mount/unmount halaman dinamis Next.js */}
           <LayoutWrapper>
             {children}
           </LayoutWrapper>
 
-          {/* 🟢 AMAN ABADI (ANTI TERPUTUS): LivePlayer diletakkan di luar LayoutWrapper.
-              Ketika jemaah pindah rute ke blogdetail, LayoutWrapper boleh memuat ulang komponennya,
-              tetapi komponen LivePlayer ini akan tetap anteng berdiri kokoh tanpa re-render! */}
-          <LivePlayer />
-          
         </Providers>
 
       </body>

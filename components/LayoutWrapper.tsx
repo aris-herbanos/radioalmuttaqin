@@ -28,7 +28,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
       </header>
       
       {/* Area Konten Utama Publik */}
-      <main className="flex-grow pt-24 md:pt-28">
+      <main className="flex-grow pt-16 md:pt-20 pb-24">
         {children}
       </main>
 
