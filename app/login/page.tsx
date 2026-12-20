@@ -16,8 +16,7 @@ export default function LoginPage() {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: provider,
         options: {
-          // Setelah sukses, arahkan jemaah kembali ke panggung utama warta berita
-          redirectTo: `${window.location.origin}/warta`,
+          redirectTo: `${window.location.origin}/`,
         },
       });
 
