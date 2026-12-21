@@ -80,9 +80,12 @@ export const metadata: Metadata = {
     ],
   },
 
-  verification: process.env.GOOGLE_SITE_VERIFICATION
-    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
-    : undefined,
+  verification: {
+    google: [
+      "SlGuZW6fnxA4bGIWj2MwxE9dbAGmRq0vySfIbBoxZc8",
+      ...(process.env.GOOGLE_SITE_VERIFICATION ? [process.env.GOOGLE_SITE_VERIFICATION] : []),
+    ],
+  },
   robots: {
     index: true,
     follow: true,
