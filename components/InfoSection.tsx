@@ -5,12 +5,13 @@ import {mergePosts,type Card} from "@/lib/articleList";
 import Link from "next/link";
 import { ChevronRight, Newspaper, Loader2 } from "lucide-react";
 
-export default function InfoSection({local}:{local:Card[]}) {
-  const [archive, setArticles] = useState<any[]>([]);
+export default function InfoSection({local, initial = []}:{local:Card[]; initial?:Card[]}) {
+  const [archive, setArticles] = useState<Card[]>(initial);
   const articles=mergePosts(local,archive).slice(0,4);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initial.length);
 
   useEffect(() => {
+    if (initial.length) return;
     async function fetchBloggerForHome() {
       const apiKey = process.env.NEXT_PUBLIC_BLOGGER_API_KEY;
       const blogId = process.env.NEXT_PUBLIC_BLOGGER_BLOG_ID;
@@ -38,7 +39,7 @@ export default function InfoSection({local}:{local:Card[]}) {
     }
 
     fetchBloggerForHome();
-  }, []);
+  }, [initial.length]);
 
   const extractFirstImage = (htmlContent: string) => {
     const match = htmlContent?.match(/<img[^>]+src="([^">]+)"/);

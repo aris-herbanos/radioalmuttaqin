@@ -57,6 +57,7 @@ export default function PublicRequestPage() {
         <div className="text-center mb-10">
           <h1 className="text-4xl font-black text-emerald-900 tracking-tighter uppercase italic">Request Siaran 🎙️</h1>
           <p className="text-emerald-600 font-medium mt-1">Nasyid • Murottal • Ceramah</p>
+          <p className="mt-3 text-sm text-slate-600">Tuliskan judul nasyid dan penyanyi, nama surah dan qari, atau tema kajian dan penceramah. Cek <Link className="underline" href="/jadwal">jadwal siaran dalam WIB</Link> sebelum mengirim permintaan.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-[3rem] shadow-2xl border border-emerald-100 space-y-6 relative overflow-hidden">

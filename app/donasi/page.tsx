@@ -198,7 +198,7 @@ export default function DonasiPage() {
 
           <div className="mt-8 text-center text-sm text-slate-500">
             Jazakumullahu khairan katsiran atas dukungan
-            dan kontribusi Anda untuk dakwah Islam.
+            dan kontribusi Anda untuk dakwah Islam. <Link className="underline" href="/jadwal">Lihat jadwal program dakwah</Link>.
           </div>
         </div>
       </section>

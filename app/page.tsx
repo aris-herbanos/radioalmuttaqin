@@ -1,3 +1,4 @@
+import { archiveCards } from "@/lib/bloggerSeo";
 import { meta, origin, station, jsonLd } from "@/lib/seo";
 export const metadata = meta("home");
 import LiveSection from "@/components/LiveSection";
@@ -12,7 +13,8 @@ export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
 
 async function Latest() {
-  return <InfoSection local={(await articles()).slice(0, 4)} />;
+  const [local, initial] = await Promise.all([articles(), archiveCards()]);
+  return <InfoSection local={local} initial={initial} />;
 }
 
 export default function Home() {

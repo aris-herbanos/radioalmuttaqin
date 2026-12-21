@@ -69,7 +69,7 @@ export default function KomunitasPage() {
         </div>
 
         <div className="mt-8 flex flex-wrap justify-center gap-5 text-teal-200 underline">
-          <Link href="/#chat">Buka chat pendengar</Link>
+          <Link href="/jadwal">Lihat jadwal siaran</Link>
           <Link href="/request">Kirim permintaan siaran</Link>
         </div>
         {/* Mitra Media Section - OnIslam */}

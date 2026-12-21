@@ -11,14 +11,15 @@ import {
   Newspaper,
 } from "lucide-react";
 
-export default function WartaJemaahPage({local, renderedAt}:{local:Card[]; renderedAt: number}) {
-  const [archive, setPosts] = useState<any[]>([]);
+export default function WartaJemaahPage({local, initial = [], renderedAt}:{local:Card[]; initial?:Card[]; renderedAt: number}) {
+  const [archive, setPosts] = useState<Card[]>(initial);
   const posts=mergePosts(local,archive);
   const [limit,setLimit]=useState(12);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(!initial.length);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initial.length) return;
     async function fetchBloggerPosts() {
       const apiKey = process.env.NEXT_PUBLIC_BLOGGER_API_KEY;
       const blogId = process.env.NEXT_PUBLIC_BLOGGER_BLOG_ID;
@@ -51,7 +52,7 @@ export default function WartaJemaahPage({local, renderedAt}:{local:Card[]; rende
     }
 
     fetchBloggerPosts();
-  }, []);
+  }, [initial.length]);
 
   const extractFirstImage = (htmlContent: string) => {
     const match = htmlContent?.match(/<img[^>]+src="([^">]+)"/);

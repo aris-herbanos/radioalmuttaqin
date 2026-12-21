@@ -14,6 +14,7 @@ export default async function JadwalPage() {
         initialDay={jakartaDay(new Date())}
         initial={config?.schedules}
       />
+      <p className="mt-6 text-center text-sm text-slate-200">Semua jam mengikuti Waktu Indonesia Barat (WIB). Pilih hari untuk melihat acara rutin dan kajian khusus. <a className="underline" href="/">Dengarkan siaran langsung</a> atau <a className="underline" href="/request">kirim permintaan siaran</a>.</p>
     </div>
   );
 }

@@ -1,12 +1,12 @@
 import { meta } from "@/lib/seo";
-import { archive, slugOf } from "@/lib/bloggerSeo";
+import { archive, recentPosts, slugOf, type ArchivePost } from "@/lib/bloggerSeo";
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = (await archive(slug)).find((p) => slugOf(p) === slug);
+  const post: ArchivePost | undefined = (await archive(slug)).find(p => slugOf(p) === slug) ?? (await recentPosts()).find(p => slugOf(p) === slug);
   if (!post)
     return { title: "Arsip artikel", robots: { index: false, follow: true } };
   const html = post.content || "";
