@@ -1,3 +1,5 @@
+import { meta } from "@/lib/seo";
+export const metadata = meta("jadwal");
 import ProgrammeGuide from "@/components/ProgrammeGuide";
 import { getRadioConfig } from "@/lib/radioConfig";
 import { jakartaDay } from "@/lib/schedule";

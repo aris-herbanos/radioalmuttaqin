@@ -1,3 +1,4 @@
+import { meta, origin, station, jsonLd } from "@/lib/seo";
 import { PortableText } from "next-sanity";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -10,29 +11,22 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await story((await params).slug);
   if (!post) notFound();
-  const title = post.seoTitle || post.title;
-  const description =
-    post.seoDescription || post.excerpt || post.text?.slice(0, 160);
-  const url = "https://www.radioalmuttaqin.com" + articlePath(post.slug);
-  const images = post.cover?.url
-    ? [post.cover.url + "?w=1200&fit=max"]
-    : undefined;
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    authors: [{ name: post.author }],
-    openGraph: {
-      type: "article",
-      title,
-      description,
-      url,
-      images,
-      publishedTime: post.publishedAt,
-      modifiedTime: post._updatedAt,
-    },
-    twitter: { card: "summary_large_image", title, description, images },
-  };
+  return meta("blog", {
+    title: post.seoTitle || post.title,
+    description:
+      post.seoDescription ||
+      post.excerpt ||
+      post.text?.replace(/\s+/g, " ").slice(0, 160) ||
+      post.title,
+    path: articlePath(post.slug),
+    author: post.author,
+    published: post.publishedAt,
+    modified: post._updatedAt,
+    image: post.cover?.url
+      ? post.cover.url + "?w=1200&h=630&fit=crop&fm=jpg&q=82"
+      : undefined,
+    alt: post.cover?.alt || post.title,
+  });
 }
 function Picture({
   value,
@@ -66,6 +60,28 @@ export default async function Article({ params }: Props) {
   return (
     <main className="bg-white text-slate-900 pb-40">
       <article>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLd({
+              "@context": "https://schema.org",
+              "@type": "BlogPosting",
+              headline: post.title,
+              mainEntityOfPage: origin + articlePath(post.slug),
+              inLanguage: "id-ID",
+              description: post.excerpt || post.text?.slice(0, 160),
+              datePublished: post.publishedAt,
+              dateModified: post._updatedAt,
+              author: { "@type": "Person", name: post.author },
+              publisher: {
+                "@type": "Organization",
+                name: station,
+                url: origin + "/",
+              },
+              image: post.cover?.url || origin + "/kartu/blog",
+            }),
+          }}
+        />
         <header className="bg-gradient-to-br from-slate-950 to-teal-950 text-white">
           <div className="mx-auto max-w-4xl px-6 py-12 md:py-16">
             <Link href="/blog" className="text-sm font-semibold text-teal-200">

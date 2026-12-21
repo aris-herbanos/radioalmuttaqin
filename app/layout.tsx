@@ -20,16 +20,17 @@ export const viewport: Viewport = {
    ================================================================= */
 export const metadata: Metadata = {
   // Metadata dasar untuk generate sitemap & link kanonikal otomatis
-  metadataBase: new URL("https://radioalmuttaqin.com"), 
-  manifest: "/manifest.json", 
-  
+  metadataBase: new URL("https://www.radioalmuttaqin.com"),
+  manifest: "/manifest.json",
+
   title: {
-    default: "Radio Suara Al Muttaqin Jepara | Menginspirasi Hati Menguatkan Iman",
+    default:
+      "Radio Suara Al Muttaqin Jepara | Menginspirasi Hati Menguatkan Iman",
     template: "%s | Radio Suara Al Muttaqin Jepara",
   },
   description:
     "Radio dakwah resmi Pondok Pesantren Islam Al Muttaqin Jepara. Menyiarkan live streaming kajian Islam 24 jam, materi khutbah Jum'at tematik, serta warta Baitul Maal.",
-  
+
   keywords: [
     "Radio Suara Al Muttaqin",
     "Pondok Pesantren Islam Al Muttaqin Jepara",
@@ -41,21 +42,13 @@ export const metadata: Metadata = {
     "Streaming Radio Islam Jepara",
     "Murottal Al-Quran Online",
   ],
-  
-  authors: [{ name: "Radio Suara Al Muttaqin", url: "https://radioalmuttaqin.com" }],
+
+  authors: [
+    { name: "Radio Suara Al Muttaqin", url: "https://www.radioalmuttaqin.com" },
+  ],
   creator: "Radio Suara Al Muttaqin",
   publisher: "Pondok Pesantren Islam Al Muttaqin Jepara",
   category: "Religious Radio & Education",
-
-  alternates: {
-    canonical: "/",
-    languages: {
-      "id-ID": "/id-ID",
-    },
-    types: {
-      "application/rss+xml": "/rss.xml",
-    },
-  },
 
   appleWebApp: {
     capable: true,
@@ -64,7 +57,8 @@ export const metadata: Metadata = {
     startupImage: [
       {
         url: "/og-image.jpg",
-        media: "(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)",
+        media:
+          "(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2)",
       },
     ],
   },
@@ -86,36 +80,9 @@ export const metadata: Metadata = {
     ],
   },
 
-  // OpenGraph (Biar share link ke WA/FB tidak pecah)
-  openGraph: {
-    type: "website",
-    locale: "id_ID",
-    url: "https://radioalmuttaqin.com", 
-    siteName: "Radio Suara Al Muttaqin Jepara",
-    title: "Radio Suara Al Muttaqin Jepara - Menginspirasi Hati, Menguatkan Iman",
-    description:
-      "Streaming radio dakwah 24 jam dan pusat warta serta materi khutbah Pondok Pesantren Islam Al Muttaqin Jepara.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Radio Suara Al Muttaqin Jepara",
-      },
-    ],
-  },
-
-  twitter: {
-    card: "summary_large_image",
-    title: "Radio Suara Al Muttaqin Jepara",
-    description: "Streaming radio dakwah dan informasi program Pondok Pesantren Al Muttaqin.",
-    images: ["/og-image.jpg"],
-  },
-
-  verification: {
-    google: "kode-verifikasi-google-anda", 
-  },
-
+  verification: process.env.GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+    : undefined,
   robots: {
     index: true,
     follow: true,
@@ -142,16 +109,11 @@ export default function RootLayout({
   return (
     <html lang="id" className="scroll-smooth">
       <body className="bg-slate-50 text-slate-900 antialiased font-sans selection:bg-emerald-100 selection:text-emerald-900">
-        
         {/* Wrapper Global Providers (Audio State & Session) */}
         <Providers>
           {/* 🚀 LAYOUT CONTENT LAYER: Menangani siklus mount/unmount halaman dinamis Next.js */}
-          <LayoutWrapper>
-            {children}
-          </LayoutWrapper>
-
+          <LayoutWrapper>{children}</LayoutWrapper>
         </Providers>
-
       </body>
     </html>
   );
