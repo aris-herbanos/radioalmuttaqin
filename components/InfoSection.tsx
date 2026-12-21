@@ -183,6 +183,7 @@ export default function InfoSection({local}:{local:Card[]}) {
                     ? new Date(item.published).toLocaleDateString(
                         "id-ID",
                         {
+                          timeZone: "Asia/Jakarta",
                           day: "numeric",
                           month: "long",
                         }

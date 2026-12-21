@@ -11,7 +11,7 @@ import {
   Newspaper,
 } from "lucide-react";
 
-export default function WartaJemaahPage({local}:{local:Card[]}) {
+export default function WartaJemaahPage({local, renderedAt}:{local:Card[]; renderedAt: number}) {
   const [archive, setPosts] = useState<any[]>([]);
   const posts=mergePosts(local,archive);
   const [limit,setLimit]=useState(12);
@@ -149,7 +149,8 @@ export default function WartaJemaahPage({local}:{local:Card[]}) {
           </div>
 
           <div className="hidden md:block text-sm text-slate-500">
-            {new Date().toLocaleDateString("id-ID", {
+            {new Date(renderedAt).toLocaleDateString("id-ID", {
+              timeZone: "Asia/Jakarta",
               weekday: "long",
               day: "numeric",
               month: "long",
@@ -235,6 +236,7 @@ export default function WartaJemaahPage({local}:{local:Card[]}) {
                       {new Date(post.published).toLocaleDateString(
                         "id-ID",
                         {
+                          timeZone: "Asia/Jakarta",
                           day: "numeric",
                           month: "long",
                           year: "numeric",
