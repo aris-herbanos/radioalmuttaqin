@@ -15,8 +15,8 @@ const nextConfig: NextConfig = {
         source: "/radio/stream.php",
         // 🟢 MENGUSIR REQUEST BINER AUDIO LANGSUNG KE BACKEND HAWKHOST ANTUM, FAL!
         // Ganti 'https://domain-laravel-hawkhost-antum.com' dengan url domain Laravel asli antum.
-        destination: "https://ybmsaum.com/radio/stream.php",
-        permanent: true, // Mengembalikan status 308 (Permanent Redirect) agar browser & Radio Garden kapok gedor Vercel
+        destination: "https://smpitalfalaah.web.id/radio/stream",
+        permanent: false, // Temporary redirect to avoid stale cached stream destinations
       },
     ];
   },
