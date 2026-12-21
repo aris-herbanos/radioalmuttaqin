@@ -11,7 +11,7 @@ const readConfig = unstable_cache(
     } | null>(
       `*[_type == "radioConfig" && !(_id in path("drafts.**"))] | order(_updatedAt desc, _id asc)[0] {
         radioName, schedules[]{_key, day, eventName, speaker, startTime, endTime,
-        broadcastMode, youtubeVideoId, relayAudioUrl, playlist[]{trackTitle,speaker,audioUrl}}
+        broadcastMode, youtubeVideoId, relayAudioUrl, playlist[]{trackTitle,speaker,audioUrl,durationSeconds}}
       }`,
       {},
       {
@@ -20,7 +20,7 @@ const readConfig = unstable_cache(
         signal: AbortSignal.timeout(5500),
       },
     ),
-  ["radio-config-v2", client.config().projectId!, client.config().dataset!],
+  ["radio-config-v3", client.config().projectId!, client.config().dataset!],
   { revalidate: 120, tags: ["radio-config"] },
 );
 
@@ -36,3 +36,4 @@ export async function getRadioConfig() {
     return null;
   }
 }
+

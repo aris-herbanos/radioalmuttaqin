@@ -19,7 +19,12 @@ export type Programme = {
   broadcastMode?: string;
   youtubeVideoId?: string;
   relayAudioUrl?: string;
-  playlist?: { audioUrl?: string; trackTitle?: string; speaker?: string }[];
+  playlist?: {
+    durationSeconds?: number;
+    audioUrl?: string;
+    trackTitle?: string;
+    speaker?: string;
+  }[];
 };
 
 export function jakartaDay(now: Date) {
@@ -82,8 +87,13 @@ export function findProgramme(
   now: number,
   unavailable: string | null,
 ) {
-  // Keep Studio order for overlapping blocks, independently of display order.
-  for (const row of rows) {
+  // Match the Laravel relay without changing the order used for guide indexes.
+  const ranked = [...rows].sort(
+    (a, b) =>
+      Number(a.day === "everyday") - Number(b.day === "everyday") ||
+      minutes(b.startTime) - minutes(a.startTime),
+  );
+  for (const row of ranked) {
     const offset = scheduleOffset(row, day, now);
     if (offset === null) continue;
     if (
@@ -115,4 +125,19 @@ export function nextMinuteChange(
   const target = preferred?.offset === 0 ? preferred : match;
   if (target?.row === current?.row && target?.offset !== 0) return null;
   return { at, day, match: target };
+}
+
+export function trackPosition(
+  tracks: { durationSeconds?: number; audioUrl?: string }[],
+  elapsed: number,
+) {
+  const lengths = tracks.map(({ durationSeconds: n }) =>
+    typeof n === "number" && Number.isSafeInteger(n) && n > 0 ? n : 3600,
+  );
+  let offset = elapsed % lengths.reduce((a, b) => a + b, 0);
+  for (const [index, seconds] of lengths.entries()) {
+    if (offset < seconds) return { index, offset, remaining: seconds - offset };
+    offset -= seconds;
+  }
+  throw new Error("Playlist kosong atau waktu tidak valid");
 }

@@ -5,6 +5,7 @@ import prisma from "@/lib/prisma";
 import { getRadioConfig } from "@/lib/radioConfig";
 import {
   findProgramme,
+  trackPosition,
   jakartaDay,
   nextMinuteChange,
   type Programme,
@@ -152,7 +153,6 @@ function programmeSource(
   stationName: string,
   activeScheduleIndex: number,
 ) {
-  const ASSUMED_TRACK_DURATION = 3600;
 
   if (activeSchedule.broadcastMode === "youtube_live") {
     const videoId = activeSchedule.youtubeVideoId?.trim() || null;
@@ -192,15 +192,8 @@ function programmeSource(
     (track: { audioUrl?: string } | null) => track?.audioUrl?.trim(),
   );
   if (activeSchedule.broadcastMode === "playlist_mp3" && playlist?.length) {
-    const totalPlaylistTracks = playlist.length;
-    const totalTrackIndexTimeline = Math.floor(
-      secondsSinceScheduleStarted / ASSUMED_TRACK_DURATION,
-    );
-    const currentTrackIndex = totalTrackIndexTimeline % totalPlaylistTracks;
-
-    const selectedTrack = playlist[currentTrackIndex];
-    const trackElapsedSeconds =
-      secondsSinceScheduleStarted % ASSUMED_TRACK_DURATION;
+    const {index,offset:trackElapsedSeconds,remaining} = trackPosition(playlist, secondsSinceScheduleStarted);
+    const selectedTrack = playlist[index];
 
     return {
       active: true,
@@ -216,6 +209,7 @@ function programmeSource(
       program_title: stationName,
       audio_url: selectedTrack?.audioUrl || null,
       elapsed_seconds: trackElapsedSeconds,
+      remaining,
       activeScheduleIndex,
     };
   } else {
@@ -536,3 +530,4 @@ export async function GET(request: Request) {
     );
   }
 }
+

@@ -61,12 +61,46 @@ test("prepare adjacent programmes across midnight WIB", () => {
   assert.equal(change?.at, Date.parse("2026-12-20T17:00:00Z"));
   assert.equal(change?.match?.row, night[1]);
   assert.equal(change?.match?.offset, 0);
-  assert.equal(nextMinuteChange(night.slice(0, 1), now, 1439, null)?.match, null);
+  assert.equal(
+    nextMinuteChange(night.slice(0, 1), now, 1439, null)?.match,
+    null,
+  );
 });
 test("no interruption inside a block, retry failed video only at a new start", () => {
   const now = new Date("2026-12-20T01:59:00Z");
-  const shows = prepareSchedule([{ ...slot, broadcastMode: "youtube_live", youtubeVideoId: "x" }]);
+  const shows = prepareSchedule([
+    { ...slot, broadcastMode: "youtube_live", youtubeVideoId: "x" },
+  ]);
   assert.equal(nextMinuteChange(shows, now, 539, "x")?.match?.row, shows[0]);
   assert.equal(nextMinuteChange(shows, now, 550, "x"), null);
   assert.equal(nextMinuteChange(shows, now, 550, null), null);
+});
+
+import { dayPlan } from "./dayPlan";
+import { trackPosition } from "./schedule";
+test("daily, specific and overnight conflicts, adjacent and empty hours", () => {
+  const entries = prepareSchedule([
+    { ...slot, day: "everyday", startTime: "00:00", endTime: "01:00" },
+    { ...slot, startTime: "23:00", endTime: "00:30" },
+    { ...slot, day: "Monday", startTime: "01:00", endTime: "02:00" },
+  ]);
+  assert.deepEqual(
+    dayPlan(entries, "monday").map((s) => s.indexes),
+    [[0, 1], [0], [2], []],
+  );
+  assert.equal(findProgramme(entries, "monday", 15, null)?.row, entries[1]);
+  assert.equal(findProgramme(entries, "monday", 30, null)?.row, entries[0]);
+  assert.equal(findProgramme(entries, "monday", 60, null)?.row, entries[2]);
+  assert.equal(dayPlan([], "monday")[0].end, 1440);
+});
+test("track boundary and repeat follow duration in seconds", () => {
+  const tracks = [{ durationSeconds: 3623 }, { durationSeconds: 90 }];
+  assert.deepEqual(trackPosition(tracks, 3600), {
+    index: 0,
+    offset: 3600,
+    remaining: 23,
+  });
+  assert.equal(trackPosition(tracks, 3623).index, 1);
+  assert.equal(trackPosition(tracks, 3714).offset, 1);
+  assert.equal(trackPosition([{}], 3601).offset, 1);
 });
