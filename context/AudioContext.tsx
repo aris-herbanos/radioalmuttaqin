@@ -6,6 +6,11 @@ import { event, topic, shouldRefresh } from "@/lib/radioSignal";
 import { supabase } from "@/lib/supabaseClient";
 import type { Programme } from "@/lib/schedule";
 
+// The Laravel relay reads this Archive.org MP3 at the scheduled position.
+const scheduledRecording =
+  "https://dn711106.ca.archive.org/0/items/DakwahRisalahAbdullahManafAmin/jogonensholatmu_jowo.mp3";
+const stationStream = "https://smpitalfalaah.web.id/radio/stream";
+
 type Broadcast = {
   checkIn?: number;
   remaining?: number;
@@ -146,6 +151,9 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       YT?: YouTube;
       onYouTubeIframeAPIReady?: () => void;
     };
+    let relayFailed = false;
+    let relayBroadcast: Broadcast | null = null;
+    let receivedAt = 0;
     let wanted = false;
     let disposed = false;
     let source = "";
@@ -211,11 +219,25 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       wanted = false;
       generation++;
       audio.pause();
+      if (source === stationStream) {
+        audio.removeAttribute("src");
+        audio.load();
+      }
       video.current?.pauseVideo();
       if (source) status("ready");
     }
 
     function fail() {
+      if (disposed) return;
+      if (relayBroadcast && source === stationStream && wanted) {
+        relayFailed = true;
+        sync({
+          ...relayBroadcast,
+          elapsed_seconds: (relayBroadcast.elapsed_seconds ?? 0) +
+            (performance.now() - receivedAt) / 1000,
+        });
+        return;
+      }
       if (videoId) {
         unavailable = videoId;
         videoId = source = "";
@@ -242,6 +264,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         video.current?.playVideo();
         return;
       }
+      if (source === stationStream && !audio.hasAttribute("src"))
+        audio.src = stationStream;
       if (audio.error) audio.load();
       const token = ++generation;
       audio.play().catch(() => {
@@ -301,7 +325,12 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
 
     function sync(data: Broadcast) {
       const id = data.type === "youtube_live" ? data.youtube_video_id : "";
-      const url = id
+      const scheduled = data.type === "playlist_mp3" &&
+        data.audio_url === scheduledRecording && !data.once;
+      if (!scheduled) relayFailed = false;
+      relayBroadcast = scheduled && !relayFailed ? data : null;
+      receivedAt = performance.now();
+      const url = relayBroadcast ? stationStream : id
         ? "yt:" + id
         : data.type !== "youtube_live" && data.audio_url
           ? new URL(data.audio_url, location.href).href
@@ -339,7 +368,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         removeVideo();
         audio.pause();
         audio.removeAttribute("src");
-        if (!id) audio.src = url;
+        if (!id && (url !== stationStream || wanted)) audio.src = url;
         audio.load();
         if (id) prepareVideo(id);
         status("ready");
@@ -354,6 +383,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
           : offset;
       if (
         !id &&
+        url !== stationStream &&
         data.type !== "relay_stream" &&
         typeof elapsed === "number" &&
         (changed || Math.abs(audio.currentTime - elapsed) > 5)
@@ -468,7 +498,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
             active: true,
             type: "relay_stream",
             title: "Radio Suara Al Muttaqin",
-            audio_url: "https://ybmsaum.com/radio/stream.php",
+            audio_url: stationStream,
           });
         } else if (!disposed && audio.ended) fail();
       } finally {
@@ -502,6 +532,7 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       if (wanted && !videoId && audio.error) fail();
     };
     audio.onended = () => {
+      if (wanted && relayBroadcast) return fail();
       if (wanted) {
         status("connecting");
         if (pending) retryRefresh = true;
@@ -526,6 +557,8 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(boundaryTimer);
       audio.onplaying = audio.onwaiting = audio.onerror = audio.onended = null;
       audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
       clearTimeout(connectionTimer);
       removeVideo();
       session?.setActionHandler("play", null);
