@@ -1,211 +1,135 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import { mergeMessages } from "@/lib/chatHistory";
-import { Send, RefreshCcw, Users, CheckCheck, LogIn } from "lucide-react";
-import { sendChatMessage, getChatMessages } from "@/app/actions/chatActions";
+import { useState } from "react";
+import { useAudio } from "@/context/AudioContext";
 import ProgrammeGuide from "./ProgrammeGuide";
-import Link from "next/link";
 
-
-// 🟢 MANTRA KEAMANAN NEXT.JS: Menjamin Turbopack meloloskan komponen interaksi tanpa optimasi kaku pas build
-export const dynamic = "force-dynamic";
+function Artwork({
+  urls,
+  title,
+  speaker,
+  detail,
+}: {
+  urls: string[];
+  title: string;
+  speaker: string;
+  detail: string;
+}) {
+  const [index, setIndex] = useState(0);
+  const src = urls[index];
+  if (src)
+    return (
+      <div className="flex min-h-0 flex-1 items-center justify-center bg-black/25">
+        {/* External HTTPS posters and Sanity assets share a non-cropping frame. */}
+        <img
+          key={src}
+          src={src}
+          alt={title + (speaker ? " — " + speaker : "")}
+          referrerPolicy="no-referrer"
+          decoding="async"
+          onError={() => setIndex(index + 1)}
+          className="h-full w-full object-contain"
+        />
+      </div>
+    );
+  return (
+    <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-auto px-6 py-6 text-center">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 100"
+        className="mb-5 h-16 w-16 shrink-0 text-amber-200"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      >
+        {[0, 22.5, 45, 67.5].map((angle) => (
+          <rect
+            key={angle}
+            x="18"
+            y="18"
+            width="64"
+            height="64"
+            transform={"rotate(" + angle + " 50 50)"}
+          />
+        ))}
+        <path
+          d="M34 46v8m8-15v22m8-30v38m8-30v22m8-15v8"
+          strokeWidth="3"
+          strokeLinecap="round"
+        />
+      </svg>
+      <h2 className="max-w-xl break-words font-serif text-3xl leading-tight text-amber-100 md:text-5xl">
+        {title}
+      </h2>
+      {detail && (
+        <p className="mt-4 max-w-lg text-base text-emerald-50 md:text-xl">
+          {detail}
+        </p>
+      )}
+      {speaker && (
+        <p className="mt-6 border-t border-amber-200/40 pt-4 text-sm font-semibold text-white md:text-lg">
+          {speaker}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function RadioInteractionHub() {
-  const [messages, setMessages] = useState<any[]>([]);
-  const [newMessage, setNewMessage] = useState("");
-  const [username, setUsername] = useState("");
-  const [user, setUser] = useState<any>(null);
-  const [connected, setConnected] = useState(false);
-  const [isSending, setIsSending] = useState(false);
-  
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const load = async () => {
-      const data = await getChatMessages();
-      setMessages(prev => mergeMessages(prev, data));
-    };
-    load();
-
-    // 🟢 SINKRONISASI AUTENTIKASI: Mengambil data identitas nama jemaah asli dari Supabase Auth
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        setUser(session.user);
-        setUsername(session.user.user_metadata.full_name || session.user.user_metadata.name || "Jemaah Al Muttaqin");
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        setUser(session.user);
-        setUsername(session.user.user_metadata.full_name || session.user.user_metadata.name || "Jemaah Al Muttaqin");
-      } else {
-        setUser(null);
-        setUsername("");
-      }
-    });
-
-    // REALTIME HUB: Sinkronisasi alur data pesan baru tanpa refresh
-    const channel = supabase.channel("live_chat_radio")
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, (p) => {
-        setMessages(prev => mergeMessages(prev, [p.new]));
-      }).subscribe((status) => {
-        setConnected(status === "SUBSCRIBED");
-        if (status === "SUBSCRIBED") void load();
-      });
-
-
-
-    return () => { 
-      subscription.unsubscribe();
-      supabase.removeChannel(channel); 
-
-    };
-  }, []);
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
-  }, [messages]);
-
-  const handleSendChat = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newMessage.trim() || !username.trim() || isSending) return;
-
-    setIsSending(true);
-    const messageContent = newMessage.trim();
-
-    try {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session) {
-        alert("Silakan masuk kembali untuk mengirim pesan.");
-        return;
-      }
-      const result = await sendChatMessage(session.access_token, messageContent);
-      if (result.success) {
-        setNewMessage("");
-        setMessages(prev => mergeMessages(prev, [result.data]));
-      } else {
-        alert(result.error);
-      }
-    } catch (err) {
-      console.error("💥 Eror pengiriman pesan dakwah:", err);
-      alert("Gagal kirim pesan, silakan segarkan halaman dan coba lagi.");
-    } finally {
-      setIsSending(false);
-    }
-  };
-
+  const { broadcast } = useAudio();
+  const row = broadcast?.active
+    ? broadcast.allSchedules?.[broadcast.activeScheduleIndex ?? -1]
+    : undefined;
+  const title =
+    row?.eventName?.trim() || broadcast?.title || "Radio Suara Al Muttaqin";
+  const detail =
+    row && broadcast?.title.trim() !== title ? broadcast?.title || "" : "";
+  const speaker = row?.speaker?.trim() || broadcast?.artist || "";
+  const urls: string[] = [];
+  if (row?.flyerUrl?.startsWith("https://cdn.sanity.io/"))
+    urls.push(row.flyerUrl + "?w=1200&fit=max&auto=format&q=80");
+  if (row?.flyerLink?.startsWith("https://")) urls.push(row.flyerLink);
   return (
-    <section className="max-w-7xl mx-auto my-6 px-6 font-sans">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch h-auto lg:h-[700px]">
-        
-        {/* =========================================================
-            JADWAL SIARAN (Panel Kiri - Otomatis Mengikuti Sanity CMS)
-            ========================================================= */}
-        <div className="lg:col-span-4 min-h-0 min-w-0">
+    <section className="mx-auto my-6 max-w-7xl px-6 font-sans">
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:h-[700px] lg:grid-cols-12">
+        <div className="min-h-0 min-w-0 lg:col-span-4">
           <ProgrammeGuide compact />
         </div>
-
-        {/* =========================================================
-            LIVE CHAT (Panel Kanan - Gaya WhatsApp Premium)
-            ========================================================= */}
-        <div id="chat" className="scroll-mt-24 h-[560px] lg:h-auto lg:col-span-8 bg-[#efeae2] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 relative">
-          <div className="p-4 bg-[#075e54] flex items-center justify-between shadow-md z-10">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-emerald-800 rounded-full flex items-center justify-center border border-white/10 shadow-inner">
-                <Users className="text-emerald-400" size={18} />
-              </div>
-              <div className="text-left">
-                <h2 className="text-sm font-bold text-white leading-none tracking-tight">Komunitas Penggemar Radio Al Muttaqin</h2>
-                <p className="text-[10px] text-emerald-300 font-medium mt-1 animate-pulse">{connected ? "● Terhubung" : "Chat langsung belum terhubung"}</p>
-              </div>
-            </div>
-          </div>
-
-          <div 
-            ref={scrollRef} 
-            className="flex-1 overflow-y-auto p-4 md:p-6 space-y-3 custom-scrollbar text-left relative bg-opacity-40"
-            style={{ 
-              backgroundColor: "#efeae2",
-              backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23b4b4b4' fill-opacity='0.08'%3E%3Cpath fill-rule='evenodd' d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 9c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm1 57c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zM25 29c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zm52-3c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM21 44c0 5.523-4.477 10-10 10S1 49.523 1 44s4.477-10 10-10 10 4.477 10 10zm61 21c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9zM42 29c0 4.418-3.582 8-8 8s-8-3.582-8-8 3.582-8 8-8 8 3.582 8 8zm0 22c0 4.418-3.582 8-8 8s-8-3.582-8-8 3.582-8 8-8 8 3.582 8 8zm24-25c0 3.314-2.686 6-6 6s-6-2.686-6-6 2.686-6 6-6 6 2.686 6 6zm-6 44c0 3.314-2.686 6-6 6s-6-2.686-6-6 2.686-6 6-6 6 2.686 6 6z'/%3E%3C/g%3E%3C/svg%3E")`
-            }}
-          >
-            {messages.map((msg, i) => {
-              const sender = msg.username || msg.user_name || msg.name || "Hamba Allah";
-              const text = msg.message || msg.content || msg.text || "";
-              const isMe = sender.toLowerCase() === username.toLowerCase() && username !== "";
-
-              return (
-                <div key={msg.id || i} className={`flex w-full ${isMe ? "justify-end" : "justify-start"}`}>
-                  <div className={`relative max-w-[85%] px-3 py-1.5 shadow-[0_1px_0.5px_rgba(0,0,0,0.13)] transition-all ${
-                    isMe ? "bg-[#dcf8c6] rounded-l-2xl rounded-br-2xl rounded-tr-none" : "bg-white rounded-r-2xl rounded-bl-2xl rounded-tl-none"
-                  }`}>
-                    <div className={`absolute top-0 w-0 h-0 border-t-[8px] border-t-transparent ${
-                      isMe ? "left-full border-l-[8px] border-l-[#dcf8c6]" : "right-full border-r-[8px] border-r-white"
-                    }`} />
-                    {!isMe && <p className="text-[11px] font-black text-emerald-800 mb-0.5 tracking-tight text-left">{sender}</p>}
-                    <div className="flex items-end gap-3 justify-between">
-                      <p className="text-[14px] text-[#111b21] leading-relaxed break-words min-w-[50px] text-left">{text}</p>
-                      <div className="flex items-center gap-1 shrink-0 pb-0.5">
-                        <span className="text-[9px] text-[#667781] font-medium">
-                          {msg.created_at ? new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : "--:--"}
-                        </span>
-                        {isMe && <CheckCheck size={12} className="text-sky-500" />}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="p-3 bg-[#f0f2f5] border-t border-slate-200">
-            {!user ? (
-              <div className="flex flex-col sm:flex-row items-center justify-between p-3 bg-emerald-50/60 border border-emerald-100/30 rounded-xl gap-3 w-full">
-                <p className="text-[11px] text-slate-500 font-bold uppercase tracking-wide text-left">
-                  Silakan masuk akun terlebih dahulu untuk mengirim pesan komunitas.
-                </p>
-                <Link
-                  href="/login"
-                  className="inline-flex items-center gap-2 bg-[#00a884] hover:bg-[#06cf9c] text-white font-black text-[10px] uppercase tracking-widest px-5 py-3 rounded-xl shadow-md transition-all whitespace-nowrap active:scale-95"
-                >
-                  <LogIn size={12} /> Login
-                </Link>
-              </div>
-            ) : (
-              <form onSubmit={handleSendChat} className="flex gap-2 items-center">
-                <input
-                  type="text" 
-                  value={username} 
-                  disabled
-                  title="Nama Anda terkunci otomatis oleh sistem login"
-                  className="w-1/4 px-4 py-3 bg-slate-100 border-none rounded-xl text-[12px] font-bold text-slate-500 outline-none cursor-not-allowed select-none shadow-inner"
-                />
-                <input
-                  type="text" 
-                  placeholder="Tulis pesan dakwah di sini..." 
-                  maxLength={1000} value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
-                  disabled={isSending}
-                  className="flex-1 px-4 py-3 bg-white border-none rounded-xl text-[13px] text-slate-800 outline-none focus:ring-1 focus:ring-emerald-500 transition-all shadow-sm"
-                  required
-                />
-                <button 
-                  type="submit" 
-                  disabled={isSending || !newMessage.trim()} 
-                  className="bg-[#00a884] hover:bg-[#06cf9c] text-white w-12 h-12 rounded-full shadow-md transition-all active:scale-90 flex items-center justify-center shrink-0 cursor-pointer select-none disabled:bg-slate-300"
-                >
-                  {isSending ? <RefreshCcw size={18} className="animate-spin" /> : <Send size={18} className="ml-0.5" />}
-                </button>
-              </form>
+        <article
+          aria-label="Informasi siaran saat ini"
+          className="order-first flex h-[min(76vh,600px)] min-h-[400px] min-w-0 flex-col overflow-hidden rounded-3xl border border-emerald-800 bg-gradient-to-br from-teal-800 via-emerald-950 to-slate-950 text-white shadow-xl lg:order-none lg:col-span-8 lg:h-auto lg:min-h-0"
+        >
+          <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 px-5 py-4 text-xs font-semibold">
+            <span className="flex items-center gap-2 uppercase tracking-widest">
+              <span className="h-2 w-2 rounded-full bg-emerald-300" />
+              {broadcast?.active
+                ? "Sedang mengudara"
+                : broadcast
+                  ? "Radio Al Muttaqin"
+                  : "Memuat siaran…"}
+            </span>
+            {row && (
+              <span className="rounded-full bg-black/20 px-3 py-1.5 tabular-nums">
+                {row.startTime}–{row.endTime} WIB
+              </span>
             )}
-          </div>
-        </div>
-
+          </header>
+          <Artwork
+            key={JSON.stringify([row?._key, ...urls])}
+            urls={urls}
+            title={title}
+            detail={detail}
+            speaker={speaker}
+          />
+          <footer
+            aria-live="polite"
+            className="border-t border-white/15 px-5 py-4 text-center text-sm text-emerald-100"
+          >
+            {urls.length
+              ? [title, speaker].filter(Boolean).join(" · ")
+              : "Radio Suara Al Muttaqin · Jepara"}
+          </footer>
+        </article>
       </div>
     </section>
   );

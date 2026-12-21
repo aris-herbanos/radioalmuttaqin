@@ -103,6 +103,19 @@ export default {
                 rule.required().error("Nama acara wajib diisi."),
             },
             {
+              name: "flyer",
+              title: "Flyer acara atau foto penceramah",
+              type: "image",
+              description: "Opsional. Muncul di beranda selama acara ini berlangsung. Gambar ditampilkan utuh. Pilih aset yang sudah ada untuk menggunakan kembali foto.",
+            },
+            {
+              name: "flyerLink",
+              title: "Tautan gambar eksternal (opsional)",
+              type: "url",
+              description: "Tempel URL HTTPS langsung ke gambar jika tidak ingin mengunggahnya ke Sanity. Gambar yang diunggah di atas didahulukan.",
+              validation: (rule: Rule) => rule.uri({ scheme: ["https"] }),
+            },
+            {
               name: "speaker",
               title: "Narasumber / Murattal Oleh",
               type: "string",
@@ -357,3 +370,4 @@ export default {
     },
   ],
 };
+

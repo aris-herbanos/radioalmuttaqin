@@ -15,6 +15,8 @@ export type Programme = {
   startTime: string;
   endTime: string;
   eventName: string;
+  flyerUrl?: string | null;
+  flyerLink?: string | null;
   speaker?: string;
   broadcastMode?: string;
   youtubeVideoId?: string;
@@ -141,3 +143,4 @@ export function trackPosition(
   }
   throw new Error("Playlist kosong atau waktu tidak valid");
 }
+
