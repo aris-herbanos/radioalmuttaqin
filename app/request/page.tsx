@@ -56,10 +56,6 @@ export default function PublicRequestPage() {
       <div className="max-w-xl mx-auto">
         <div className="text-center mb-3 sm:mb-6">
           <h1 className="station-title">Permintaan <span>Siaran</span></h1>
-          <details className="text-sm text-teal-100">
-            <summary className="cursor-pointer py-3">Panduan permintaan siaran</summary>
-            <p className="pb-3 leading-6">Cantumkan penyanyi, qari, atau penceramah bersama judul. Cek <Link className="underline" href="/jadwal">jadwal siaran (WIB)</Link> sebelum mengirim.</p>
-          </details>
         </div>
 
         <form onSubmit={handleSubmit} className="station-form station-card p-5 sm:p-9 space-y-5 relative overflow-hidden">
@@ -99,7 +95,7 @@ export default function PublicRequestPage() {
             <input id="request-title"
               name="song_title" maxLength={200}  /* DIUBAH: Sesuai dengan kolom di Prisma */
               required 
-              placeholder="Judul atau Nama Qori/Ustadz"
+              placeholder="Judul dan pengisi acara"
               className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 outline-none transition-all font-medium"
             />
           </div>
@@ -109,7 +105,7 @@ export default function PublicRequestPage() {
             <textarea id="request-message"
               name="message" maxLength={1000}
               rows={3}
-              placeholder="Tuliskan salam atau pesan antum di sini..."
+              placeholder="Tulis salam atau pesan"
               className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 outline-none transition-all font-medium"
             ></textarea>
           </div>
@@ -122,6 +118,10 @@ export default function PublicRequestPage() {
             {isSubmitting ? "MENGIRIM..." : "Kirim permintaan"}
           </button>
         </form>
+          <details className="mt-2 text-center text-sm text-teal-100">
+            <summary className="cursor-pointer py-3">Panduan permintaan siaran</summary>
+            <p className="pb-3 leading-6">Cantumkan penyanyi, qari, atau penceramah bersama judul. Cek <Link className="underline" href="/jadwal">jadwal siaran (WIB)</Link> sebelum mengirim.</p>
+          </details>
       </div>
     </div>
   );
