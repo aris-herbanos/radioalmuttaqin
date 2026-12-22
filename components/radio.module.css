@@ -130,7 +130,8 @@
   transform: scale(1.06);
 }
 .dial button:disabled {
-  opacity: 0.55;
+  opacity: 1;
+  filter: saturate(.5);
   cursor: default;
 }
 .controls {

@@ -52,12 +52,14 @@ export default function PublicRequestPage() {
   }
 
   return (
-    <div className="min-h-screen station-sky py-8 sm:py-12 px-4">
+    <div className="request-screen min-h-screen station-sky py-4 sm:py-10 px-3 sm:px-4">
       <div className="max-w-xl mx-auto">
-        <div className="text-center mb-6">
+        <div className="text-center mb-3 sm:mb-6">
           <h1 className="station-title">Permintaan <span>Siaran</span></h1>
-          <p className="text-teal-200 font-medium mt-3">Nasyid • Murottal • Ceramah</p>
-          <p className="mt-3 text-sm leading-6 text-slate-200">Tuliskan judul nasyid dan penyanyi, nama surah dan qari, atau tema kajian dan penceramah. Cek <Link className="underline" href="/jadwal">jadwal siaran dalam WIB</Link> sebelum mengirim permintaan.</p>
+          <details className="text-sm text-teal-100">
+            <summary className="cursor-pointer py-3">Panduan permintaan siaran</summary>
+            <p className="pb-3 leading-6">Cantumkan penyanyi, qari, atau penceramah bersama judul. Cek <Link className="underline" href="/jadwal">jadwal siaran (WIB)</Link> sebelum mengirim.</p>
+          </details>
         </div>
 
         <form onSubmit={handleSubmit} className="station-form station-card p-5 sm:p-9 space-y-5 relative overflow-hidden">
@@ -93,7 +95,7 @@ export default function PublicRequestPage() {
           </div>
 
           <div>
-            <label htmlFor="request-title" className="block text-sm font-semibold text-slate-800 mb-2">Judul (Nasyid/Surah/Kajian)</label>
+            <label htmlFor="request-title" className="block text-sm font-semibold text-slate-800 mb-2">Judul atau tema</label>
             <input id="request-title"
               name="song_title" maxLength={200}  /* DIUBAH: Sesuai dengan kolom di Prisma */
               required 
@@ -117,7 +119,7 @@ export default function PublicRequestPage() {
             disabled={isSubmitting}
             className="w-full py-4 bg-teal-700 text-white rounded-2xl font-bold text-base hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-200 disabled:bg-gray-300 disabled:shadow-none active:scale-95"
           >
-            {isSubmitting ? "MENGIRIM..." : "KIRIM SEKARANG 🚀"}
+            {isSubmitting ? "MENGIRIM..." : "Kirim permintaan"}
           </button>
         </form>
       </div>

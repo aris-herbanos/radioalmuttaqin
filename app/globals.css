@@ -280,3 +280,13 @@ html:has(.radio-site) {
   .radio-site > header a[href="/donasi"] svg { display: none; }
   .mobile-dock a { font-size: 11px; }
 }
+@media (max-width: 767px) and (max-height: 720px) {
+  .radio-site .request-screen { padding-block: 10px 6rem; }
+  .radio-site .request-screen .text-center { margin-bottom: 0; }
+  .radio-site .station-form { padding: 12px; }
+  .radio-site .station-form > div { margin-bottom: 8px; }
+  .radio-site .station-form label { margin-bottom: 3px; }
+  .radio-site .station-form :is(input, select) { min-height: 44px; padding-block: 8px; }
+  .radio-site .station-form textarea { min-height: 52px; height: 52px; display: block; }
+  .radio-site .station-form button { padding-block: 11px; }
+}
