@@ -7,12 +7,12 @@ import LivePlayer from "@/components/LivePlayer";
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  
+
   // 🟢 KUNCI CAKUPAN CMS: Mendeteksi secara ketat semua variasi rute dashboard Sanity Studio
-  const isStudio = 
-    pathname === "/studio" || 
-    pathname?.startsWith("/studio/") || 
-    pathname === "/admin" || 
+  const isStudio =
+    pathname === "/studio" ||
+    pathname?.startsWith("/studio/") ||
+    pathname === "/admin" ||
     pathname?.startsWith("/admin/");
 
   // Jika jemaah/admin sedang berada di area Sanity Studio, langsung kembalikan konten polos tanpa layout web biasa
@@ -23,12 +23,12 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   return (
     <div className="flex flex-col min-h-screen">
       {/* Navbar hanya dirender di web publik */}
-      <header className="fixed top-0 left-0 w-full z-50">
-        <Navbar />
-      </header>
-      
+
+      <Navbar />
+
+
       {/* Area Konten Utama Publik */}
-      <main className="flex-grow pt-16 md:pt-20 pb-24">
+      <main className="flex-grow min-w-0">
         {children}
       </main>
 

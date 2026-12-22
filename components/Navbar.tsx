@@ -95,12 +95,12 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-[999] w-full bg-emerald-50/75 backdrop-blur-xl border-b border-emerald-100 shadow-[0_4px_30px_rgba(0,0,0,0.03)] transition-all">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="h-16 md:h-20 flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-[999] w-full bg-white/95 backdrop-blur-xl border-b border-emerald-100 shadow-[0_4px_30px_rgba(0,0,0,0.03)] transition-all">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="h-16 md:h-20 flex items-center justify-between gap-1 sm:gap-4">
           
           {/* LOGO (SINKRONISASI PANJANG TEKS ATAS DAN BAWAH) */}
-          <Link href="/" className="flex items-center gap-3 shrink-0 group">
+          <Link href="/" className="flex items-center gap-1.5 sm:gap-3 shrink-0 group">
             <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 group-hover:bg-emerald-700 transition-all duration-300">
               <Radio size={20} className="animate-pulse" />
             </div>
@@ -115,7 +115,7 @@ export default function Navbar() {
           </Link>
 
           {/* NAV LINKS */}
-          <nav className="hidden lg:flex items-center gap-8">
+          <nav className="hidden xl:flex items-center gap-8">
             {navLinks.map((item) => {
               const isActive = pathname === item.path;
               return (
@@ -136,7 +136,7 @@ export default function Navbar() {
           </nav>
 
           {/* DESKTOP SEARCH & ACTIONS */}
-          <div className="hidden lg:flex items-center gap-4 flex-1 max-w-xl justify-end ml-auto">
+          <div className="hidden xl:flex items-center gap-4 flex-1 max-w-xl justify-end ml-auto">
             
             {/* SEARCH BAR */}
             <form onSubmit={handleSearch} className="relative w-full max-w-[280px]">
@@ -211,18 +211,20 @@ export default function Navbar() {
           </div>
 
           {/* MOBILE ACTION TRIGGER BUTTONS */}
-          <div className="flex lg:hidden items-center gap-2">
+          <div className="flex xl:hidden items-center gap-2">
             <Link
               href="/donasi"
-              className="h-9 px-3 rounded-lg bg-emerald-600 text-white flex items-center gap-1.5 text-xs font-bold shadow-sm"
+              className="h-11 px-2 sm:px-3 rounded-lg bg-emerald-600 text-white flex items-center gap-1.5 text-xs font-bold shadow-sm"
             >
               <Heart size={12} fill="currentColor" />
               Donasi
             </Link>
 
             <button
+              aria-expanded={isMenuOpen}
+              aria-label={isMenuOpen ? "Tutup menu" : "Buka menu"}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="w-9 h-9 flex items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-900 hover:bg-emerald-600/20 transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-lg bg-emerald-600/10 text-emerald-900 hover:bg-emerald-600/20 transition-colors"
             >
               {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
@@ -233,7 +235,7 @@ export default function Navbar() {
 
       {/* MOBILE DRAWER */}
       {isMenuOpen && (
-        <div className="lg:hidden border-t border-emerald-100 bg-white shadow-2xl">
+        <div className="xl:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-emerald-100 bg-white shadow-2xl">
           <div className="p-5 space-y-5">
             
             <form onSubmit={handleSearch} className="relative w-full">

@@ -74,7 +74,7 @@ export default function LiveSection() {
               {broadcast?.type === "youtube_live" ? "YOUTUBE" : "RADIO"}
             </span>
           </div>
-          <div className={styles.dial} data-playing={state === "playing"}>
+          <div id="radio-dial" className={styles.dial} data-playing={state === "playing"}>
             <div className={styles.wave} aria-hidden="true">
               {Array.from({ length: 81 }, (_, i) => (
                 <i

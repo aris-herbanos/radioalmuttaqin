@@ -4,7 +4,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-slate-950 text-slate-400 pt-20 pb-10 border-t border-emerald-900/30">
+    <footer className="bg-slate-950 text-slate-400 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom))] [overflow-wrap:anywhere] border-t border-emerald-900/30">
       <div className="max-w-7xl mx-auto px-6">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
           
@@ -17,7 +17,7 @@ export default function Footer() {
               </h3>
             </div>
             <p className="text-sm leading-relaxed max-w-sm">
-              Media dakwah resmi **Pondok Pesantren Islam Al Muttaqin Jepara**. 
+              Media dakwah resmi <strong>Pondok Pesantren Islam Al Muttaqin Jepara</strong>.
               Menyebarkan cahaya ilmu, murottal Al-Qur'an, dan kajian keislaman 
               untuk menginspirasi hati serta menguatkan iman umat.
             </p>

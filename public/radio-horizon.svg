@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 220" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <path id="tower" d="M-8 0v-104h-4v-5h6v-36h-3v-5h3l6-30 6 30h3v5H6v36h6v5H8V0"/>
+    <path id="dome" d="M-65 0v-56h-5v-5h8C-78-107-7-113-1-142l1-15 1 15c6 29 77 35 61 81h8v5h-5V0"/>
+    <g id="masjid">
+      <use href="#tower" x="-110"/><use href="#tower" x="110"/>
+      <use href="#dome"/><use href="#dome" transform="translate(-81 0) scale(.46)"/><use href="#dome" transform="translate(81 0) scale(.46)"/>
+      <path d="M-132 0v-34h264V0"/>
+    </g>
+  </defs>
+  <g fill="#168999" opacity=".26">
+    <use href="#masjid" transform="translate(150 220) scale(.65)"/>
+    <use href="#masjid" transform="translate(735 220) scale(.95)"/>
+    <use href="#masjid" transform="translate(1350 220) scale(.8)"/>
+    <path d="M0 188Q240 164 410 194T800 182T1170 190T1440 158V220H0"/>
+  </g>
+  <path fill="#020618" d="M0 198Q180 178 390 202T790 196T1160 199T1440 181V220H0"/>
+</svg>
