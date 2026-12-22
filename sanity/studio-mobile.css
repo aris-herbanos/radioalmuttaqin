@@ -1,0 +1,160 @@
+.studio-quick {
+  display: none;
+}
+@media (max-width: 1024px) {
+  .studio-quick {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    flex: none;
+    background: linear-gradient(110deg, #07192d, #09484c);
+    padding: 5px max(6px, env(safe-area-inset-right)) 5px
+      max(6px, env(safe-area-inset-left));
+    gap: 4px;
+  }
+  .studio-quick button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #e6fffc;
+    min-height: 52px;
+    font:
+      600 12px/1.2 system-ui,
+      sans-serif;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+  }
+  .studio-quick button:first-child {
+    color: #052534;
+    background: #69f4d3;
+  }
+  .studio-quick button:active {
+    background: #137769;
+    color: white;
+  }
+  .studio-quick svg {
+    width: 20px;
+    height: 20px;
+  }
+  body:has(.studio-quick)
+    :is(
+      input:not([type="checkbox"], [type="radio"]),
+      textarea,
+      select,
+      [contenteditable="true"]
+    ) {
+    font-size: 16px;
+    scroll-margin-block: 100px;
+  }
+  body:has(.studio-quick) :is(input[type="text"], input[type="time"], select) {
+    min-height: 44px;
+  }
+  body:has(.studio-quick)
+    :is([role="tab"], [data-testid="document-panel-footer"] button) {
+    min-height: 44px;
+  }
+  body:has(.studio-quick) [contenteditable="true"] {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-height: 540px) {
+  .studio-quick button {
+    flex-direction: row;
+    min-height: 44px;
+  }
+  body:has(input:focus, textarea:focus, [contenteditable="true"]:focus)
+    .studio-quick {
+    display: none;
+  }
+}
+.plan-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 65px), 1fr));
+  gap: 4px;
+  margin-block: 10px;
+}
+.plan-days button,
+.plan-open,
+.plan-new {
+  border: 1px solid #82938f66;
+  border-radius: 9px;
+  min-height: 44px;
+  padding: 6px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+}
+.plan-days button[aria-pressed="true"],
+.plan-new {
+  background: #086652;
+  color: white;
+  font-weight: 600;
+}
+.plan-new {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.plan-open {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
+  margin-block: 3px;
+}
+.plan-open:hover {
+  background: #15ac9220;
+}
+.plan-opening {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid #82938f55;
+  padding: 6px 0;
+}
+@media (max-width: 540px) {
+  .plan-days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .plan-opening {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+}
+@media (min-width: 1025px) {
+  .studio-quick {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    background: #082135;
+    flex: none;
+    padding: 4px;
+  }
+  .studio-quick button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    font:
+      600 14px system-ui,
+      sans-serif;
+    color: #e6fffc;
+    padding-inline: 16px;
+    cursor: pointer;
+    border-radius: 9px;
+  }
+  .studio-quick button:hover {
+    background: #126b67;
+  }
+  .studio-quick svg {
+    width: 17px;
+    height: 17px;
+    color: #69f4d3;
+  }
+}

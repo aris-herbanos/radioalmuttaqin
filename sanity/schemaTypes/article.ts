@@ -19,7 +19,7 @@ export default defineType({
   type: "document",
   groups: [
     { name: "story", title: "Artikel", default: true },
-    { name: "media", title: "Sampul dan galeri" },
+    { name: "media", title: "Foto" },
     { name: "seo", title: "SEO" },
   ],
   fields: [
@@ -29,6 +29,25 @@ export default defineType({
       type: "string",
       group: "story",
       validation: (r) => r.required().max(180),
+    }),
+    defineField({
+      name: "body",
+      title: "Isi artikel",
+      group: "story",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "block",
+          styles: [
+            { title: "Paragraf", value: "normal" },
+            { title: "Subjudul", value: "h2" },
+            { title: "Judul kecil", value: "h3" },
+            { title: "Kutipan", value: "blockquote" },
+          ],
+        }),
+        defineArrayMember(photo),
+      ],
+      validation: (r) => r.required().min(1),
     }),
     defineField({
       name: "slug",
@@ -83,25 +102,6 @@ export default defineType({
       rows: 3,
       group: "story",
       validation: (r) => r.max(280),
-    }),
-    defineField({
-      name: "body",
-      title: "Isi artikel",
-      group: "story",
-      type: "array",
-      of: [
-        defineArrayMember({
-          type: "block",
-          styles: [
-            { title: "Paragraf", value: "normal" },
-            { title: "Subjudul", value: "h2" },
-            { title: "Judul kecil", value: "h3" },
-            { title: "Kutipan", value: "blockquote" },
-          ],
-        }),
-        defineArrayMember(photo),
-      ],
-      validation: (r) => r.required().min(1),
     }),
     defineField({
       ...photo,

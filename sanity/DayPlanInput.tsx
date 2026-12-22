@@ -11,6 +11,22 @@ export default function DayPlanInput(props: ArrayOfObjectsInputProps) {
   const conflicts = week.filter((d) =>
     dayPlan(rows, d).some((s) => s.indexes.length > 1),
   );
+  function addProgramme() {
+    const item = {
+      _key: crypto.randomUUID().replaceAll("-", "").slice(0, 16),
+      _type: "radioSchedule",
+      day: day[0].toUpperCase() + day.slice(1),
+      speaker: "Al Muttaqin Jepara",
+      broadcastMode: "playlist_mp3",
+    };
+    props.onInsert({
+      items: [item],
+      position: "after",
+      referenceItem: -1,
+      open: true,
+      skipInitialValue: true,
+    });
+  }
   return (
     <>
       <section
@@ -24,33 +40,27 @@ export default function DayPlanInput(props: ArrayOfObjectsInputProps) {
         }}
       >
         <strong>Pratinjau jadwal • WIB</strong>
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 4,
-            margin: "12px 0",
-          }}
-        >
+        <div className="plan-days" role="group" aria-label="Pilih hari">
           {week.map((d) => (
             <button
               key={d}
               type="button"
               aria-pressed={day === d}
               onClick={() => setDay(d)}
-              style={{
-                background: day === d ? "#086652" : "transparent",
-                color: day === d ? "white" : "inherit",
-                border: "1px solid #82938f77",
-                borderRadius: 6,
-                padding: "6px 9px",
-                cursor: "pointer",
-              }}
             >
               {dayNames[d]}
             </button>
           ))}
         </div>
+        {!props.readOnly && (
+          <button type="button" className="plan-new" onClick={addProgramme}>
+            + Tambah acara {dayNames[day]}
+          </button>
+        )}
+        <p style={{ marginBottom: 10 }}>
+          Ketuk nama acara untuk mengedit. Perubahan acara harian berlaku setiap
+          hari.
+        </p>
         {conflicts.length > 0 && (
           <p role="status">
             Periksa jadwal bertumpuk pada{" "}
@@ -59,25 +69,43 @@ export default function DayPlanInput(props: ArrayOfObjectsInputProps) {
           </p>
         )}
         {plan.map(({ start, end, indexes }) => (
-          <div
-            key={start}
-            style={{
-              display: "grid",
-              gridTemplateColumns: "105px 1fr",
-              gap: 6,
-              padding: "7px 0",
-              borderTop: "1px solid #82938f44",
-              opacity: indexes.length ? 1 : 0.7,
-            }}
-          >
-            <span style={{ fontVariantNumeric: "tabular-nums" }}>
+          <div key={start} className="plan-opening">
+            <span
+              style={{
+                fontVariantNumeric: "tabular-nums",
+                opacity: indexes.length ? 1 : 0.7,
+              }}
+            >
               {clock(start)}–{clock(end)}
             </span>
             <div style={{ overflowWrap: "anywhere" }}>
-              {indexes.length > 1 && <strong>Bertumpuk · </strong>}
-              {indexes
-                .map((i) => rows[i].eventName || "Tanpa judul")
-                .join(" / ") || "Jeda • tanpa acara"}
+              {indexes.length > 1 && <strong>Bertumpuk</strong>}
+              {!indexes.length && <span>Jeda</span>}
+              {indexes.map((i) => {
+                const row = rows[i];
+                const key = row._key;
+                return (
+                  <button
+                    type="button"
+                    className="plan-open"
+                    key={key || i}
+                    disabled={!key}
+                    onClick={() =>
+                      key && props.onItemOpen([...props.path, { _key: key }])
+                    }
+                  >
+                    <span>
+                      {row.eventName || "Tanpa judul"}
+                      <br />
+                      <small>
+                        {dayNames[row.day?.toLowerCase() || ""] ||
+                          "Setiap hari"}
+                      </small>
+                    </span>
+                    <span aria-hidden>›</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         ))}

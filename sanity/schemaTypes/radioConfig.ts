@@ -1,3 +1,4 @@
+import ClockInput from "../ClockInput";
 import DayPlanInput from "../DayPlanInput";
 import { minutes } from "../../lib/radioClock";
 import { dayNames } from "../../lib/schedule";
@@ -11,12 +12,12 @@ export default {
   fieldsets: [
     {
       name: "stationMetadata",
-      title: "Metadata Stasiun Utama",
-      options: { collapsible: true, collapsed: false },
+      title: "Profil stasiun",
+      options: { collapsible: true, collapsed: true },
     },
     {
       name: "broadcastingManagement",
-      title: "Sistem Otomatisasi Jadwal & Acara",
+      title: "Program radio",
       options: { collapsible: false },
     },
   ],
@@ -103,31 +104,12 @@ export default {
                 rule.required().error("Nama acara wajib diisi."),
             },
             {
-              name: "flyer",
-              title: "Flyer acara atau foto penceramah",
-              type: "image",
-              description: "Opsional. Muncul di beranda selama acara ini berlangsung. Gambar ditampilkan utuh. Pilih aset yang sudah ada untuk menggunakan kembali foto.",
-            },
-            {
-              name: "flyerLink",
-              title: "Tautan gambar eksternal (opsional)",
-              type: "url",
-              description: "Tempel URL HTTPS langsung ke gambar jika tidak ingin mengunggahnya ke Sanity. Gambar yang diunggah di atas didahulukan.",
-              validation: (rule: Rule) => rule.uri({ scheme: ["https"] }),
-            },
-            {
-              name: "speaker",
-              title: "Narasumber / Murattal Oleh",
-              type: "string",
-              description: "Contoh: Ustadz Dr. KH. Ahmad, S.Ag atau Nama Qori",
-              initialValue: "Al Muttaqin Jepara",
-            },
-            {
               name: "startTime",
+              components: { input: ClockInput },
               title: "Mulai (WIB)",
               type: "string",
               description:
-                "Gunakan format 24 jam dengan batas penulisan yang ketat. Contoh: 04:30, 09:00, 18:15",
+                "Pilih jam mulai dalam WIB.",
               placeholder: "04:30",
               validation: (rule: Rule) =>
                 rule
@@ -138,6 +120,7 @@ export default {
             },
             {
               name: "endTime",
+              components: { input: ClockInput },
               title: "Selesai (WIB)",
               type: "string",
               description:
@@ -156,6 +139,26 @@ export default {
                     ? "Jam mulai dan selesai harus berbeda."
                     : true;
                 }),
+            },
+            {
+              name: "flyer",
+              title: "Flyer acara atau foto penceramah",
+              type: "image",
+              description: "Opsional. Muncul di beranda selama acara ini berlangsung. Gambar ditampilkan utuh. Pilih aset yang sudah ada untuk menggunakan kembali foto.",
+            },
+            {
+              name: "flyerLink",
+              title: "Tautan gambar eksternal (opsional)",
+              type: "url",
+              description: "Tempel URL HTTPS langsung ke gambar jika tidak ingin mengunggahnya ke Sanity. Gambar yang diunggah di atas didahulukan.",
+              validation: (rule: Rule) => rule.uri({ scheme: ["https"] }),
+            },
+            {
+              name: "speaker",
+              title: "Narasumber / Murattal Oleh",
+              type: "string",
+              description: "Contoh: Ustadz Dr. KH. Ahmad, S.Ag atau Nama Qori",
+              initialValue: "Al Muttaqin Jepara",
             },
             {
               name: "broadcastMode",

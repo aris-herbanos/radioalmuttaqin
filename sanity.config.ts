@@ -1,4 +1,5 @@
 "use client"; //
+import StudioNav from "./sanity/StudioNav";
 import RequestDesk from "./sanity/RequestDesk";
 import RadioSetup from "./sanity/RadioSetup";
 
@@ -18,6 +19,7 @@ export default defineConfig({
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
 
   basePath: "/studio",
+  studio: { components: { navbar: StudioNav } },
 
   auth: { loginMethod: "token" },
   plugins: [deskTool({ name: "structure", title: "Konten" })],
