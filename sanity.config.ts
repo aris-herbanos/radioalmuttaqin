@@ -3,7 +3,7 @@ import RequestDesk from "./sanity/RequestDesk";
 import RadioSetup from "./sanity/RadioSetup";
 
 import { defineConfig } from "sanity";
-import { structureTool } from "sanity/structure";
+import { deskTool } from "sanity/desk";
 
 // 🟢 JALUR AKURAT: Sesuai folder Windows asli antum yang berada di dalam folder sanity
 import { schemaTypes } from "./sanity/schemaTypes";
@@ -20,7 +20,7 @@ export default defineConfig({
   basePath: "/studio",
 
   auth: { loginMethod: "token" },
-  plugins: [structureTool({ name: "structure", title: "Konten" })],
+  plugins: [deskTool({ name: "structure", title: "Konten" })],
   tools: [
     { name: "permintaan", title: "Permintaan Siaran", component: RequestDesk },
     { name: "sinkronisasi", title: "Sinkronisasi", component: RadioSetup },
