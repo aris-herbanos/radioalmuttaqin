@@ -6,10 +6,10 @@ export default function Footer() {
   return (
     <footer className="bg-slate-950 text-slate-400 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom))] [overflow-wrap:anywhere] border-t border-emerald-900/30">
       <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-12 mb-16">
           
           {/* Kolom 1: Branding & Misi */}
-          <div className="md:col-span-2 space-y-6">
+          <div className="lg:col-span-2 space-y-6">
             <div className="flex items-center gap-3">
               <span className="text-3xl">🎙️</span>
               <h3 className="text-2xl font-black text-white uppercase tracking-tighter italic">
@@ -21,11 +21,9 @@ export default function Footer() {
               Menyebarkan cahaya ilmu, murottal Al-Qur'an, dan kajian keislaman 
               untuk menginspirasi hati serta menguatkan iman umat.
             </p>
-            <div className="flex gap-4">
-              <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-emerald-600 transition-colors cursor-pointer">FB</div>
-              <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-emerald-600 transition-colors cursor-pointer">IG</div>
-              <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-emerald-600 transition-colors cursor-pointer">YT</div>
-            </div>
+            <Link href="/komunitas" className="inline-flex min-h-11 items-center rounded-full border border-teal-200/30 px-5 text-sm font-semibold text-teal-200 hover:bg-teal-200/10">
+              Ruang komunitas ↗
+            </Link>
           </div>
 
           {/* Kolom 2: Navigasi Cepat */}
@@ -34,7 +32,7 @@ export default function Footer() {
             <ul className="space-y-4 text-sm">
               <li><Link href="/" className="hover:text-emerald-400 transition-colors">Beranda</Link></li>
               <li><Link href="/jadwal" className="hover:text-emerald-400 transition-colors">Jadwal Siaran</Link></li>
-              <li><Link href="/request" className="hover:text-emerald-400 transition-colors">Request Lagu</Link></li>
+              <li><Link href="/request" className="hover:text-emerald-400 transition-colors">Permintaan Siaran</Link></li>
               <li><Link href="/donasi" className="hover:text-emerald-400 transition-colors">Infaq Pesantren</Link></li>
             </ul>
           </div>
@@ -66,7 +64,7 @@ export default function Footer() {
             Part of Pondok Pesantren Islam Al Muttaqin Jepara.
           </div>
           
-          <div className="flex items-center gap-6 grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all">
+          <div className="flex flex-wrap items-center gap-3 grayscale opacity-50 hover:grayscale-0 hover:opacity-100 transition-all">
             <span className="text-[10px] font-mono tracking-tighter uppercase">Powering by</span>
             <div className="flex gap-4">
                <span className="font-bold text-xs">NEXT.JS</span>

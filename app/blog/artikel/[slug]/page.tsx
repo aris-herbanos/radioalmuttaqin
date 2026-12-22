@@ -58,7 +58,7 @@ export default async function Article({ params }: Props) {
   const post = await story((await params).slug);
   if (!post) notFound();
   return (
-    <main className="bg-white text-slate-900 pb-40">
+    <main className="station-story bg-white text-slate-900 pb-20">
       <article>
         <script
           type="application/ld+json"
@@ -82,19 +82,19 @@ export default async function Article({ params }: Props) {
             }),
           }}
         />
-        <header className="bg-gradient-to-br from-slate-950 to-teal-950 text-white">
-          <div className="mx-auto max-w-4xl px-6 py-12 md:py-16">
+        <header className="station-sky text-white">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 py-8 md:py-16">
             <Link href="/blog" className="text-sm font-semibold text-teal-200">
               ← Warta Pondok
             </Link>
-            <p className="mt-10 text-xs uppercase tracking-widest text-emerald-300">
+            <p className="mt-6 text-xs uppercase tracking-widest text-emerald-300">
               {post.categories?.join(" · ") || "Artikel"}
             </p>
-            <h1 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight leading-tight break-words">
+            <h1 className="mt-4 text-3xl md:text-5xl font-bold tracking-tight leading-tight break-words">
               {post.title}
             </h1>
             {post.excerpt && (
-              <p className="mt-5 text-lg text-teal-50">{post.excerpt}</p>
+              <p className="mt-5 text-base sm:text-lg text-teal-50">{post.excerpt}</p>
             )}
             <p className="mt-7 text-sm text-slate-300">
               {post.author} ·{" "}
@@ -107,9 +107,9 @@ export default async function Article({ params }: Props) {
             </p>
           </div>
         </header>
-        <div className="mx-auto max-w-3xl px-6 pt-4">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 pt-4">
           {post.cover && <Picture value={post.cover} hero />}
-          <div className="text-lg leading-8 break-words [&_p]:my-5 [&_h2]:mt-10 [&_h2]:text-3xl [&_h2]:font-bold [&_h3]:text-2xl [&_h3]:font-bold [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-500 [&_blockquote]:pl-5 [&_blockquote]:italic [&_ul]:list-disc [&_ol]:list-decimal [&_li]:ml-6 [&_a]:text-teal-700 [&_a]:underline">
+          <div className="text-[17px] sm:text-lg leading-8 break-words [&_p]:my-5 [&_h2]:mt-10 [&_h2]:text-3xl [&_h2]:font-bold [&_h3]:text-2xl [&_h3]:font-bold [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-500 [&_blockquote]:pl-5 [&_blockquote]:italic [&_ul]:list-disc [&_ol]:list-decimal [&_li]:ml-6 [&_a]:text-teal-700 [&_a]:underline">
             <PortableText
               value={post.body}
               components={{

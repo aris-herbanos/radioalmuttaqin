@@ -32,7 +32,7 @@ export default function PublicRequestPage() {
 
   if (isSuccess) {
     return (
-      <div className="min-h-screen bg-emerald-50 flex items-center justify-center p-6 text-center">
+      <div className="min-h-screen station-sky flex items-center justify-center p-6 text-center">
         <div className="bg-white p-8 rounded-[2.5rem] shadow-xl max-w-sm border border-emerald-100 animate-in fade-in zoom-in duration-300">
           <div className="text-7xl mb-6">✨</div>
           <h2 className="text-2xl font-black text-emerald-900 uppercase tracking-tight">Jazakallah Khair!</h2>
@@ -52,15 +52,15 @@ export default function PublicRequestPage() {
   }
 
   return (
-    <div className="min-h-screen bg-emerald-50 py-12 px-4">
+    <div className="min-h-screen station-sky py-8 sm:py-12 px-4">
       <div className="max-w-xl mx-auto">
-        <div className="text-center mb-10">
-          <h1 className="text-4xl font-black text-emerald-900 tracking-tighter uppercase italic">Request Siaran 🎙️</h1>
-          <p className="text-emerald-600 font-medium mt-1">Nasyid • Murottal • Ceramah</p>
-          <p className="mt-3 text-sm text-slate-600">Tuliskan judul nasyid dan penyanyi, nama surah dan qari, atau tema kajian dan penceramah. Cek <Link className="underline" href="/jadwal">jadwal siaran dalam WIB</Link> sebelum mengirim permintaan.</p>
+        <div className="text-center mb-6">
+          <h1 className="station-title">Permintaan <span>Siaran</span></h1>
+          <p className="text-teal-200 font-medium mt-3">Nasyid • Murottal • Ceramah</p>
+          <p className="mt-3 text-sm leading-6 text-slate-200">Tuliskan judul nasyid dan penyanyi, nama surah dan qari, atau tema kajian dan penceramah. Cek <Link className="underline" href="/jadwal">jadwal siaran dalam WIB</Link> sebelum mengirim permintaan.</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white p-8 md:p-10 rounded-[3rem] shadow-2xl border border-emerald-100 space-y-6 relative overflow-hidden">
+        <form onSubmit={handleSubmit} className="station-form station-card p-5 sm:p-9 space-y-5 relative overflow-hidden">
           {error && (
             <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold border border-red-100 animate-bounce">
               ⚠️ {error}
@@ -68,8 +68,8 @@ export default function PublicRequestPage() {
           )}
 
           <div>
-            <label className="block text-xs font-black text-emerald-900 mb-2 uppercase tracking-widest">Nama Lengkap</label>
-            <input 
+            <label htmlFor="request-listener" className="block text-sm font-semibold text-slate-800 mb-2">Nama Lengkap</label>
+            <input id="request-listener"
               name="name" maxLength={100}
               required 
               placeholder="Contoh: Akhi Fulan"
@@ -78,9 +78,9 @@ export default function PublicRequestPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-black text-emerald-900 mb-2 uppercase tracking-widest">Pilih Kategori</label>
+            <label htmlFor="request-category" className="block text-sm font-semibold text-slate-800 mb-2">Pilih Kategori</label>
             <div className="relative">
-              <select 
+              <select id="request-category"
                 name="category" 
                 className="w-full px-5 py-4 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:ring-4 focus:ring-emerald-100 focus:border-emerald-500 outline-none transition-all appearance-none font-medium cursor-pointer"
               >
@@ -93,8 +93,8 @@ export default function PublicRequestPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-black text-emerald-900 mb-2 uppercase tracking-widest">Judul (Nasyid/Surah/Kajian)</label>
-            <input 
+            <label htmlFor="request-title" className="block text-sm font-semibold text-slate-800 mb-2">Judul (Nasyid/Surah/Kajian)</label>
+            <input id="request-title"
               name="song_title" maxLength={200}  /* DIUBAH: Sesuai dengan kolom di Prisma */
               required 
               placeholder="Judul atau Nama Qori/Ustadz"
@@ -103,8 +103,8 @@ export default function PublicRequestPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-black text-emerald-900 mb-2 uppercase tracking-widest">Pesan / Salam (Opsional)</label>
-            <textarea 
+            <label htmlFor="request-message" className="block text-sm font-semibold text-slate-800 mb-2">Pesan / Salam (Opsional)</label>
+            <textarea id="request-message"
               name="message" maxLength={1000}
               rows={3}
               placeholder="Tuliskan salam atau pesan antum di sini..."
@@ -115,7 +115,7 @@ export default function PublicRequestPage() {
           <button 
             type="submit" 
             disabled={isSubmitting}
-            className="w-full py-5 bg-emerald-600 text-white rounded-[2rem] font-black text-xl hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-200 disabled:bg-gray-300 disabled:shadow-none active:scale-95"
+            className="w-full py-4 bg-teal-700 text-white rounded-2xl font-bold text-base hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-200 disabled:bg-gray-300 disabled:shadow-none active:scale-95"
           >
             {isSubmitting ? "MENGIRIM..." : "KIRIM SEKARANG 🚀"}
           </button>

@@ -39,7 +39,7 @@ export default async function AdminRequestPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6">
+    <main className="min-h-screen station-sky p-4 sm:p-8">
       <div className="max-w-7xl mx-auto">
 
         {/* HEADER */}
@@ -50,11 +50,11 @@ export default async function AdminRequestPage() {
             Dashboard Penyiar
           </div>
 
-          <h1 className="mt-4 text-4xl font-black text-slate-900">
+          <h1 className="station-title mt-4">
             🎙 Request Siaran
           </h1>
 
-          <p className="text-slate-500 mt-2">
+          <p className="text-teal-100 mt-2">
             Kelola request nasyid, murottal, dan ceramah.
           </p>
         </div>
@@ -63,7 +63,7 @@ export default async function AdminRequestPage() {
 
         <div className="grid md:grid-cols-3 gap-4 mb-8">
 
-          <div className="bg-white rounded-3xl p-6 shadow-sm">
+          <div className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm">
             <p className="text-slate-500 text-sm">
               Total Request
             </p>
@@ -73,7 +73,7 @@ export default async function AdminRequestPage() {
             </h2>
           </div>
 
-          <div className="bg-yellow-50 rounded-3xl p-6 border border-yellow-200">
+          <div className="bg-yellow-50 rounded-3xl p-4 sm:p-6 border border-yellow-200">
             <p className="text-yellow-700 text-sm">
               Pending
             </p>
@@ -83,7 +83,7 @@ export default async function AdminRequestPage() {
             </h2>
           </div>
 
-          <div className="bg-emerald-50 rounded-3xl p-6 border border-emerald-200">
+          <div className="bg-emerald-50 rounded-3xl p-4 sm:p-6 border border-emerald-200">
             <p className="text-emerald-700 text-sm">
               Sudah Diputar
             </p>
@@ -108,7 +108,7 @@ export default async function AdminRequestPage() {
               Belum Ada Request
             </h2>
 
-            <p className="text-slate-500 mt-2">
+            <p className="text-teal-700 mt-2">
               Request dari santri akan muncul di sini.
             </p>
           </div>
@@ -116,12 +116,12 @@ export default async function AdminRequestPage() {
 
         {/* LIST REQUEST */}
 
-        <div className="grid gap-4">
+        <div className="grid grid-cols-1 gap-4">
 
           {requests.map((item: any) => (
             <div
               key={item.id}
-              className="bg-white rounded-3xl p-6 shadow-sm border border-slate-200"
+              className="bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-slate-200"
             >
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
 
@@ -178,7 +178,7 @@ export default async function AdminRequestPage() {
 
                 {/* ACTION */}
 
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
 
                   {item.status !== "played" && (
                     <form

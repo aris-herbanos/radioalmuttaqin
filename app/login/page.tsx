@@ -29,21 +29,21 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="min-h-[90vh] flex items-center justify-center bg-slate-50 p-6 font-sans">
-      <div className="w-full max-w-md bg-white border border-slate-100 rounded-[4px] shadow-[0_25px_70px_rgba(0,0,0,0.07)] p-12 text-center relative overflow-hidden">
+    <main className="min-h-[90vh] flex items-center justify-center station-sky px-4 py-10">
+      <div className="w-full max-w-md bg-white border border-slate-100 rounded-3xl shadow-[0_25px_70px_rgba(0,0,0,0.07)] p-5 sm:p-10 text-center relative overflow-hidden">
         
         {/* AKSEN DEKORATIF EMERALD */}
         <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
 
         {/* LOGO SECTION - Mic Broadcast Icon */}
-        <div className="mb-12">
+        <div className="mb-8">
           <div className="w-20 h-20 bg-emerald-600 text-white flex items-center justify-center rounded-full mx-auto mb-6 shadow-[0_10px_30px_rgba(16,185,129,0.3)] transition-transform hover:scale-110 duration-500">
             <Mic2 size={36} strokeWidth={2} className={loadingProvider ? "animate-pulse" : ""} />
           </div>
-          <h2 className="text-3xl font-black text-slate-900 uppercase italic tracking-tighter leading-none">
-            Halaman <span className="text-emerald-600">Login</span>
+          <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+            Masuk ke <span className="text-teal-700">Radio</span>
           </h2>
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-[0.3em] mt-4">
+          <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.3em] mt-4">
             Akses Diskusi Radio Al Muttaqin
           </p>
         </div>
@@ -56,7 +56,7 @@ export default function LoginPage() {
             type="button"
             disabled={loadingProvider !== null}
             onClick={() => handleOAuthLogin("google")}
-            className="w-full flex items-center justify-center gap-4 bg-white border border-slate-200 p-4 rounded-[4px] hover:border-emerald-500 hover:bg-slate-50 transition-all group active:scale-95 shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
+            className="w-full flex items-center justify-center gap-2 bg-white border border-slate-200 p-4 rounded-2xl hover:border-emerald-500 hover:bg-slate-50 transition-all group active:scale-95 shadow-sm disabled:bg-slate-50 disabled:text-slate-600"
           >
             {loadingProvider === "google" ? (
               <Loader2 className="animate-spin text-emerald-600" size={20} />
@@ -68,7 +68,7 @@ export default function LoginPage() {
                 <path d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
               </svg>
             )}
-            <span className="text-[11px] font-black uppercase tracking-widest text-slate-700">
+            <span className="text-sm font-semibold text-slate-700">
               {loadingProvider === "google" ? "Menghubungkan..." : "Masuk dengan Google"}
             </span>
           </button>
@@ -78,22 +78,22 @@ export default function LoginPage() {
             type="button"
             disabled={loadingProvider !== null}
             onClick={() => handleOAuthLogin("github")}
-            className="w-full flex items-center justify-center gap-4 bg-slate-900 text-white p-4 rounded-[4px] hover:bg-slate-800 transition-all shadow-md active:scale-95 border-b-4 border-slate-950 disabled:bg-slate-200"
+            className="w-full flex items-center justify-center gap-2 bg-slate-900 text-white p-4 rounded-2xl hover:bg-slate-800 transition-all shadow-md active:scale-95 border-b-4 border-slate-950 disabled:bg-slate-200"
           >
             {loadingProvider === "github" ? (
               <Loader2 className="animate-spin text-white" size={20} />
             ) : (
               <Github size={20} fill="currentColor" />
             )}
-            <span className="text-[11px] font-black uppercase tracking-widest italic">
+            <span className="text-sm font-semibold italic">
               {loadingProvider === "github" ? "Menghubungkan..." : "Masuk dengan GitHub"}
             </span>
           </button>
         </div>
 
         {/* FOOTER & BACK */}
-        <div className="mt-12 pt-8 border-t border-slate-50">
-          <Link href="/" className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-emerald-600 transition-colors group">
+        <div className="mt-8 pt-5 border-t border-slate-50">
+          <Link href="/" className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-600 hover:text-emerald-600 transition-colors group">
             <ChevronLeft size={14} className="group-hover:-translate-x-1 transition-transform" /> Kembali ke Beranda
           </Link>
         </div>

@@ -138,3 +138,53 @@ select:focus {
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+/* Shared public page backgrounds and type scale */
+.station-sky {
+  background:
+    radial-gradient(ellipse 65% 410px at 90% 0%, #0c605c, transparent),
+    radial-gradient(ellipse 80% 520px at 0 0, #20335a, transparent),
+    #051224;
+  overflow-wrap: anywhere;
+}
+.station-title {
+  font-size: clamp(1.875rem, 5vw, 3.65rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.045em;
+  color: white;
+  text-wrap: balance;
+}
+.station-title span {
+  color: #70f5d4;
+  background: linear-gradient(115deg, #6cffcd, #86ddff);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.station-card {
+  border-radius: 1.4rem;
+  background: white;
+  border: 1px solid #dceae9;
+  box-shadow: 0 12px 36px #0027370d;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.station-story {
+  overflow-wrap: anywhere;
+}
+.station-story :is(iframe, video, img, pre, table, figure) {
+  max-width: 100%;
+}
+.station-story :is(pre, table) {
+  display: block;
+  overflow-x: auto;
+}
+.station-story .prose :is(div, p, a, span) {
+  max-width: 100%;
+}
+.station-form :is(input, select, textarea) {
+  font-size: 1rem;
+  min-height: 48px;
+  scroll-margin-block: 110px;
+}
+.station-form select { padding-right: 2.5rem; }
+.station-form textarea { resize: vertical; }

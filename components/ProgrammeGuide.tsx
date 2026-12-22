@@ -47,11 +47,11 @@ export default function ProgrammeGuide({
           </h2>
         ) : (
           <>
-            <h1 className="text-white font-bold text-4xl mt-4 mb-6">
-              Jadwal Siaran
+            <h1 className="station-title mt-4 mb-6">
+              Jadwal <span>Siaran</span>
             </h1>
             <div
-              className="flex flex-wrap gap-2"
+              className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap"
               role="group"
               aria-label="Pilih hari"
             >
@@ -66,7 +66,7 @@ export default function ProgrammeGuide({
                   aria-pressed={filter === key}
                   onClick={() => setFilter(key)}
                   className={
-                    "cursor-pointer px-4 py-2 text-sm rounded-full " +
+                    "cursor-pointer min-h-11 px-1 sm:px-4 py-2 text-sm rounded-full " +
                     (filter === key
                       ? "bg-teal-300 text-slate-950 font-bold"
                       : "bg-white/10 text-slate-100 hover:bg-white/20")

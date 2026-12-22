@@ -128,28 +128,28 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
   }
 
   return (
-    <main className="min-h-screen bg-white pb-24 pt-10">
-      <div className="max-w-7xl mx-auto px-6">
+    <main className="min-h-screen bg-slate-50 pb-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         {/* HEADER */}
-        <div className="border-b border-slate-200 pb-6 mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
+        <div className="station-sky -mx-4 sm:-mx-6 px-5 sm:px-10 py-8 md:py-14 rounded-b-3xl mb-7 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
 
           <div>
-            <div className="inline-flex items-center gap-2 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-md mb-4">
+            <div className="inline-flex items-center gap-2 bg-teal-300/10 text-teal-200 text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-md mb-4">
               <Newspaper size={12} />
               Update Terbaru
             </div>
 
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight text-slate-900">
+            <h1 className="station-title">
               Warta <span className="text-emerald-600">Pondok</span>
             </h1>
 
-            <p className="text-sm text-slate-500 mt-2">
+            <p className="text-sm text-slate-200 mt-3">
               Informasi, kegiatan, dan literasi terbaru Pondok Al Muttaqin
             </p>
           </div>
 
-          <div className="hidden md:block text-sm text-slate-500">
+          <div className="hidden md:block text-sm text-teal-200">
             {new Date(renderedAt).toLocaleDateString("id-ID", {
               timeZone: "Asia/Jakarta",
               weekday: "long",
@@ -180,7 +180,7 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
           </div>
         ) : (
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
 
             {posts.slice(0,limit).map((post) => {
               const coverImage = post.cover || extractFirstImage(post.content || "");
@@ -196,9 +196,9 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
               return (
                 <article
                   key={post.id}
-                  className="group"
+                  className="group station-card p-3 sm:p-4 transition-shadow hover:shadow-lg"
                 >
-                  <Link href={post.href || `/blog/${slug}`}>
+                  <Link className="block h-full" href={post.href || `/blog/${slug}`}>
 
                     {/* THUMBNAIL */}
                     <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 mb-4 shadow-sm">
@@ -246,7 +246,7 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
                     </div>
 
                     {/* JUDUL */}
-                    <h2 className="text-xl font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-emerald-600 transition-colors">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug line-clamp-2 group-hover:text-emerald-600 transition-colors">
                       {post.title}
                     </h2>
 

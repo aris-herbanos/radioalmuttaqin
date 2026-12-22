@@ -117,15 +117,15 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
       <>
         <div dangerouslySetInnerHTML={{ __html: paragraphGroupOne }} />
 
-        <div className="my-6 p-5 bg-orange-50/50 border-l-4 border-orange-500 rounded-r-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm not-prose">
+        <div className="my-6 p-5 bg-teal-50/50 border-l-4 border-teal-500 rounded-r-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm not-prose">
           <div className="space-y-1">
-            <span className="text-[10px] font-black text-orange-600 uppercase tracking-widest block">
+            <span className="text-[10px] font-black text-teal-600 uppercase tracking-widest block">
               Baca Juga
             </span>
 
             <Link
               href={getPostHref(targetLink)}
-              className="text-slate-900 font-extrabold text-sm sm:text-base hover:text-orange-600 transition-colors line-clamp-2 leading-snug"
+              className="text-slate-900 font-extrabold text-sm sm:text-base hover:text-teal-600 transition-colors line-clamp-2 leading-snug"
             >
               {targetLink.title}
             </Link>
@@ -133,7 +133,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
 
           <Link
             href={getPostHref(targetLink)}
-            className="text-orange-600 text-xs font-bold shrink-0 flex items-center gap-1 hover:underline uppercase tracking-wider"
+            className="text-teal-600 text-xs font-bold shrink-0 flex items-center gap-1 hover:underline uppercase tracking-wider"
           >
             Selengkapnya <ChevronRight size={14} strokeWidth={2.5} />
           </Link>
@@ -147,12 +147,12 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
   const contentHtml = normalizeBloggerContent(post.content);
 
   return (
-    <main className="min-h-screen bg-white text-left font-sans text-slate-900 antialiased pb-24">
-      <div className="max-w-6xl mx-auto px-4 pt-2">
-        <nav className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
+    <main className="station-story min-h-screen bg-slate-50 text-left font-sans text-slate-900 antialiased pb-24">
+      <div className="station-sky max-w-6xl mx-auto px-4 sm:px-7 py-5 rounded-b-2xl">
+        <nav className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-wider">
           <Link
             href="/"
-            className="text-slate-400 hover:text-orange-600 transition-colors"
+            className="text-teal-100 hover:text-white transition-colors"
           >
             Home
           </Link>
@@ -165,7 +165,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
 
           <Link
             href="/blog"
-            className="text-slate-400 hover:text-orange-600 transition-colors"
+            className="text-teal-100 hover:text-white transition-colors"
           >
             Blog Pondok
           </Link>
@@ -178,7 +178,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                 className="text-slate-300 shrink-0"
               />
 
-              <span className="text-orange-600 font-bold">
+              <span className="text-teal-200 font-bold">
                 {post.labels[0]}
               </span>
             </>
@@ -186,9 +186,9 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
         </nav>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 pt-3 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        <article className="lg:col-span-2">
-          <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-700 tracking-tight leading-tight mb-4 text-left">
+      <div className="max-w-6xl mx-auto px-4 pt-5 grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <article className="station-card lg:col-span-2 p-4 sm:p-8">
+          <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4 text-left">
             {post.title}
           </h1>
 
@@ -197,7 +197,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
               <div className="flex items-center gap-1.5">
                 <span className="text-slate-400 font-medium">Oleh</span>
 
-                <span className="text-blue-600 font-bold hover:underline cursor-pointer">
+                <span className="text-teal-700 font-bold hover:underline cursor-pointer">
                   {post.author?.displayName || "Admin Media Center"}
                 </span>
               </div>
@@ -237,7 +237,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                 navigator.clipboard.writeText(window.location.href);
                 alert("Tautan artikel berhasil disalin!");
               }}
-              className="text-slate-400 hover:text-orange-600 border border-slate-200 hover:border-orange-200 px-3 py-1 rounded-full transition-all flex items-center gap-1.5 bg-slate-50"
+              className="text-slate-400 hover:text-teal-600 border border-slate-200 hover:border-teal-200 px-3 py-1 rounded-full transition-all flex items-center gap-1.5 bg-slate-50"
               title="Bagikan Tautan"
             >
               <Share2 size={13} />
@@ -256,7 +256,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
               [&_img]:aspect-video [&_img]:w-full [&_img]:object-cover [&_img]:rounded-xl [&_img]:shadow-md [&_img]:!my-3 [&_img]:mx-auto
               [&_.separator]:!my-3 [&_.separator]:!text-left
               [&_a]:break-words
-              prose-a:text-orange-600 prose-a:font-semibold hover:prose-a:text-slate-900"
+              prose-a:text-teal-600 prose-a:font-semibold hover:prose-a:text-slate-900"
           >
             {renderContentWithBacaJuga(contentHtml)}
           </div>
@@ -288,7 +288,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                       />
                     </div>
 
-                    <h4 className="text-slate-900 font-bold text-xs md:text-sm leading-snug line-clamp-3 group-hover:text-orange-600 transition-colors">
+                    <h4 className="text-slate-900 font-bold text-xs md:text-sm leading-snug line-clamp-3 group-hover:text-teal-600 transition-colors">
                       {item.title}
                     </h4>
                   </Link>
@@ -298,9 +298,9 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
           )}
         </article>
 
-        <aside className="aside lg:col-span-1 space-y-8 sticky top-6">
+        <aside className="aside lg:col-span-1 min-w-0 space-y-8 lg:sticky lg:top-24">
           <div className="bg-white rounded-xl p-2">
-            <h3 className="text-orange-600 font-extrabold text-xs uppercase tracking-wider mb-3">
+            <h3 className="text-teal-600 font-extrabold text-xs uppercase tracking-wider mb-3">
               Topik Populer
             </h3>
 
@@ -313,11 +313,11 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                   key={`${topic}-${idx}`}
                   className="border-b border-slate-100 pb-2 flex items-center gap-2 last:border-0"
                 >
-                  <span className="text-orange-500 font-extrabold text-sm">
+                  <span className="text-teal-500 font-extrabold text-sm">
                     #
                   </span>
 
-                  <span className="text-slate-800 font-bold text-xs uppercase tracking-wide hover:text-orange-600 cursor-pointer transition-colors">
+                  <span className="text-slate-800 font-bold text-xs uppercase tracking-wide hover:text-teal-600 cursor-pointer transition-colors">
                     {topic.replace(/\s+/g, "_")}
                   </span>
                 </li>
@@ -334,7 +334,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
 
                 <Link
                   href="/blog"
-                  className="text-orange-600 text-[10px] font-bold hover:underline flex items-center gap-0.5 uppercase"
+                  className="text-teal-600 text-[10px] font-bold hover:underline flex items-center gap-0.5 uppercase"
                 >
                   Lihat Semua <ChevronRight size={10} strokeWidth={3} />
                 </Link>
@@ -360,7 +360,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                   </div>
 
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/40 to-transparent flex flex-col justify-end p-4">
-                    <span className="text-[10px] font-black text-orange-400 uppercase tracking-wider mb-1">
+                    <span className="text-[10px] font-black text-teal-400 uppercase tracking-wider mb-1">
                       {getPostCategory(popularPosts[0])}
                     </span>
 
@@ -383,11 +383,11 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                     </span>
 
                     <div className="space-y-0.5 flex-1">
-                      <span className="text-[9px] font-bold text-blue-600 uppercase tracking-widest block">
+                      <span className="text-[9px] font-bold text-teal-700 uppercase tracking-widest block">
                         {getPostCategory(item)}
                       </span>
 
-                      <p className="text-slate-800 font-bold text-xs leading-snug line-clamp-2 group-hover:text-orange-600 transition-colors">
+                      <p className="text-slate-800 font-bold text-xs leading-snug line-clamp-2 group-hover:text-teal-600 transition-colors">
                         {item.title}
                       </p>
                     </div>
@@ -406,7 +406,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
 
                 <Link
                   href="/blog"
-                  className="text-orange-600 text-[10px] font-bold hover:underline flex items-center gap-0.5 uppercase"
+                  className="text-teal-600 text-[10px] font-bold hover:underline flex items-center gap-0.5 uppercase"
                 >
                   Lihat Semua <ChevronRight size={10} strokeWidth={3} />
                 </Link>
@@ -431,7 +431,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                     />
                   </div>
 
-                  <h4 className="text-slate-900 font-extrabold text-xs md:text-sm leading-snug hover:text-orange-600 transition-colors">
+                  <h4 className="text-slate-900 font-extrabold text-xs md:text-sm leading-snug hover:text-teal-600 transition-colors">
                     {latestPosts[0].title}
                   </h4>
                 </Link>
@@ -457,7 +457,7 @@ export default function Article({post, bloggerPosts}: {post:BloggerPost; blogger
                       />
                     </div>
 
-                    <h5 className="text-slate-800 font-bold text-xs leading-snug line-clamp-2 group-hover:text-orange-600 transition-colors">
+                    <h5 className="text-slate-800 font-bold text-xs leading-snug line-clamp-2 group-hover:text-teal-600 transition-colors">
                       {news.title}
                     </h5>
                   </Link>

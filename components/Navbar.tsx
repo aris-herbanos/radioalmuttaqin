@@ -141,15 +141,15 @@ export default function Navbar() {
             {/* SEARCH BAR */}
             <form onSubmit={handleSearch} className="relative w-full max-w-[280px]">
               <input
-                type="text"
+                type="search" aria-label="Cari artikel atau kajian"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari artikel atau kajian..."
                 className="w-full h-11 rounded-xl bg-white/60 border border-emerald-200/60 pl-4 pr-10 text-sm font-medium text-emerald-950 outline-none transition-all placeholder:text-emerald-700/50 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10"
               />
               <button
-                type="submit"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-700 hover:text-emerald-900 transition-colors"
+                type="submit" aria-label="Cari artikel"
+                className="absolute grid place-items-center h-11 w-11 right-0 top-1/2 -translate-y-1/2 text-emerald-700 hover:text-emerald-900 transition-colors"
               >
                 <Search size={16} />
               </button>
@@ -240,13 +240,13 @@ export default function Navbar() {
             
             <form onSubmit={handleSearch} className="relative w-full">
               <input
-                type="text"
+                type="search" aria-label="Cari artikel atau kajian"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari artikel atau kajian..."
-                className="w-full h-11 rounded-xl bg-emerald-50/50 border border-emerald-100 px-4 pr-10 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+                className="w-full h-11 rounded-xl bg-emerald-50/50 border border-emerald-100 px-4 pr-12 text-base outline-none focus:border-emerald-500 focus:bg-white"
               />
-              <button type="submit" className="absolute right-3 top-1/2 -translate-y-1/2 text-emerald-700">
+              <button type="submit" aria-label="Cari artikel" className="absolute grid place-items-center h-11 w-11 right-0 top-1/2 -translate-y-1/2 text-emerald-700">
                 <Search size={16} />
               </button>
             </form>

@@ -31,8 +31,16 @@ export default function DonasiPage() {
   const waLink =
     "https://wa.me/6281325182875?text=Assalamualaikum,%20saya%20ingin%20konfirmasi%20transfer%20donasi%20untuk%20Baitul%20Maal%20Al%20Muttaqin";
 
-  const handleCopy = (number: string) => {
-    navigator.clipboard.writeText(number);
+  const [manual, setManual] = useState<string | null>(null);
+  const handleCopy = async (number: string) => {
+    setManual(null);
+    try {
+      await navigator.clipboard.writeText(number);
+    } catch {
+      setCopied(null);
+      setManual(number);
+      return;
+    }
     setCopied(number);
 
     setTimeout(() => {
@@ -45,11 +53,11 @@ export default function DonasiPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-white to-emerald-50">
+    <main className="min-h-screen station-sky">
       {/* HERO */}
-      <section className="border-b border-slate-100">
-        <div className="mx-auto max-w-7xl px-6 py-20">
-          <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+      <section className="border-b border-white/10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8 md:py-16">
+          <div className="grid gap-7 lg:grid-cols-2 lg:items-center">
 
             {/* KIRI */}
             <div>
@@ -64,14 +72,14 @@ export default function DonasiPage() {
                 </span>
               </div>
 
-              <h1 className="text-4xl font-bold leading-tight text-slate-900 md:text-6xl">
+              <h1 className="station-title">
                 Dukung Dakwah
                 <span className="block text-emerald-600">
                   Al Muttaqin
                 </span>
               </h1>
 
-              <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600">
+              <p className="mt-4 max-w-xl sm:text-lg leading-relaxed text-slate-200">
                 Setiap donasi yang Anda salurkan akan digunakan
                 untuk mendukung operasional dakwah, pendidikan,
                 pembinaan santri, serta pengembangan Pondok
@@ -91,7 +99,7 @@ export default function DonasiPage() {
             </div>
 
             {/* KANAN */}
-            <div className="rounded-3xl border border-emerald-100 bg-white p-8 shadow-sm">
+            <div className="station-card p-4 sm:p-7">
               <div className="text-sm font-semibold uppercase tracking-wider text-emerald-600">
                 Donasi Online
               </div>
@@ -110,10 +118,10 @@ export default function DonasiPage() {
                 {bankAccounts.map((acc) => (
                   <div
                     key={acc.number}
-                    className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                    className="rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-slate-200 bg-white">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
+                      <div className="flex h-10 w-14 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white">
                         <Image
                           src={acc.logo}
                           alt={acc.bank}
@@ -128,8 +136,8 @@ export default function DonasiPage() {
                           {acc.bank}
                         </div>
 
-                        <div className="mt-1 flex items-center gap-2">
-                          <span className="text-lg font-bold text-slate-900">
+                        <div className="mt-1 flex flex-wrap items-center justify-between gap-1">
+                          <span className="select-all text-base sm:text-lg font-bold tabular-nums text-slate-900">
                             {formatAccount(acc.number)}
                           </span>
 
@@ -137,7 +145,8 @@ export default function DonasiPage() {
                             onClick={() =>
                               handleCopy(acc.number)
                             }
-                            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-emerald-50"
+                            aria-label={copied === acc.number ? "Tersalin" : "Salin rekening " + acc.bank}
+                            className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 bg-white hover:bg-emerald-50"
                           >
                             {copied === acc.number ? (
                               <Check
@@ -150,6 +159,9 @@ export default function DonasiPage() {
                           </button>
                         </div>
 
+                        <div role="status" className="text-sm font-semibold text-teal-800">
+                          {manual === acc.number ? "Tekan lama nomor rekening untuk menyalin." : copied === acc.number ? "Nomor rekening tersalin" : ""}
+                        </div>
                         <div className="mt-1 text-xs text-slate-500">
                           a.n. {acc.name}
                         </div>
@@ -165,9 +177,9 @@ export default function DonasiPage() {
       </section>
 
       {/* CTA */}
-      <section className="pb-20 pt-12">
-        <div className="mx-auto max-w-6xl px-6">
-          <div className="rounded-3xl bg-emerald-600 p-10 text-white">
+      <section className="pb-12 pt-8">
+        <div className="mx-auto max-w-6xl px-4">
+          <div className="rounded-3xl bg-teal-800 p-5 sm:p-10 text-white">
             <div className="grid gap-8 lg:grid-cols-2 lg:items-center">
 
               <div>
@@ -186,7 +198,7 @@ export default function DonasiPage() {
                 <Link
                   href={waLink}
                   target="_blank"
-                  className="inline-flex items-center gap-3 rounded-xl bg-white px-8 py-4 font-semibold text-emerald-700 transition hover:bg-emerald-50"
+                  className="inline-flex items-center gap-3 rounded-xl bg-white px-4 sm:px-8 py-4 font-semibold text-emerald-700 transition hover:bg-emerald-50"
                 >
                   <MessageCircle size={20} />
                   Konfirmasi via WhatsApp
@@ -196,7 +208,7 @@ export default function DonasiPage() {
             </div>
           </div>
 
-          <div className="mt-8 text-center text-sm text-slate-500">
+          <div className="mt-8 text-center text-sm text-slate-200">
             Jazakumullahu khairan katsiran atas dukungan
             dan kontribusi Anda untuk dakwah Islam. <Link className="underline" href="/jadwal">Lihat jadwal program dakwah</Link>.
           </div>

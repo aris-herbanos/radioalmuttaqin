@@ -37,7 +37,7 @@ function highlightKeyword(text: string, keyword: string) {
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const params = await searchParams;
 
-  const q = params.q ?? "";
+  const q = typeof params.q === "string" ? params.q.trim() : "";
 
   let posts: any[] = [];
 
@@ -72,20 +72,24 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   }
 
   return (
-    <main className="min-h-screen bg-white">
+    <main className="min-h-screen bg-slate-50 [overflow-wrap:anywhere]">
       {/* HEADER */}
-      <div className="max-w-4xl mx-auto px-6 pt-8 pb-4">
-        <p className="text-sm text-slate-500">
-          Sekitar <span className="font-semibold">{posts.length}</span> hasil
-          ditemukan untuk{" "}
-          <span className="font-semibold text-slate-800">"{q}"</span>
-        </p>
+      <div className="station-sky">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-9 md:py-14">
+          <h1 className="station-title">Cari <span>Artikel</span></h1>
+          <form action="/search" role="search" className="flex gap-2 mt-6">
+            <input name="q" type="search" aria-label="Kata kunci" placeholder="Cari artikel atau kajian" defaultValue={q} required
+              className="min-w-0 flex-1 rounded-xl bg-white text-slate-900 px-3 py-3" />
+            <button className="rounded-xl bg-teal-300 text-slate-950 font-bold px-5 hover:bg-teal-200">Cari</button>
+          </form>
+          {q && <p className="mt-4 text-sm text-teal-100">{posts.length} hasil untuk “{q}”</p>}
+        </div>
       </div>
 
       {/* CONTENT */}
-      <div className="max-w-4xl mx-auto px-6 py-8">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
         {posts.length > 0 ? (
-          <div className="space-y-10">
+          <div className="space-y-4">
             {posts.map((post) => {
               const slug =
                 post.url?.split("/").pop()?.replace(".html", "") || "";
@@ -98,7 +102,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   : contentText;
 
               return (
-                <article key={post.id} className="group">
+                <article key={post.id} className="station-card p-5 sm:p-7">
                   {/* URL */}
                   <div className="text-sm text-green-700 mb-1 truncate">
                     www.radioalmuttaqin.com › blog › {slug}
@@ -107,7 +111,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   {/* TITLE */}
                   <Link
                     href={post.href || `/blog/${slug}`}
-                    className="block text-[22px] text-blue-700 hover:underline leading-tight"
+                    className="block text-xl sm:text-2xl font-bold text-teal-800 hover:underline leading-tight"
                   >
                     {post.title}
                   </Link>
@@ -129,8 +133,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               );
             })}
           </div>
-        ) : (
-          <div className="py-20">
+        ) : !q ? <Link href="/blog" className="text-teal-800 underline">Lihat semua artikel</Link> : (
+          <div className="station-card p-6">
             <h2 className="text-2xl font-bold mb-4">Tidak ada hasil</h2>
 
             <p className="text-slate-600 mb-4">
