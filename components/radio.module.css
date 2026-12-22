@@ -248,3 +248,39 @@
   .layout h1 span::before { content: " "; }
   .layout { padding-top: 12px; gap: 12px; }
 }
+
+@media (max-width: 767px) {
+  .layout {
+    padding: clamp(14px, 2.8svh, 26px) 12px 30px;
+    gap: 14px;
+  }
+  .layout h1 {
+    font-size: clamp(24px, 7.7vw, 43px);
+    margin: 6px 0;
+  }
+  .layout h1 br, .link { display: none; }
+  .layout h1 span::before { content: " "; }
+  .panel { padding: 12px; border-radius: 22px; }
+  .dial { height: clamp(124px, 18svh, 160px); }
+  .dial button { width: 72px; height: 72px; }
+  .controls { margin-top: 12px; padding-top: 10px; }
+  .controls select { font-size: 16px; }
+  .controls label { padding-left: 5px; }
+  .panel h2 { font-size: clamp(18px, 5vw, 21px); line-height: 1.25; }
+  .sky { scroll-margin-top: calc(65px + env(safe-area-inset-top)); }
+}
+@media (max-height: 480px) and (orientation: landscape) and (min-width: 568px) {
+  .layout {
+    grid-template-columns: minmax(0, 2fr) minmax(310px, 3fr);
+    gap: 12px;
+    max-width: 960px;
+    padding: 12px max(12px, env(safe-area-inset-right)) 18px max(12px, env(safe-area-inset-left));
+  }
+  .layout h1 br { display: block; }
+  .layout h1 { font-size: clamp(27px, 4.7vw, 42px); }
+  .link { display: inline-flex; }
+  .dial { height: 98px; }
+  .dial button { width: 62px; height: 62px; box-shadow: 0 0 0 8px #09383b, 0 0 0 9px #7bffef88; }
+  .panel { padding: 8px 12px; }
+  .controls { padding-top: 5px; margin-top: 6px; }
+}

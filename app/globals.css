@@ -188,3 +188,95 @@ select:focus {
 }
 .station-form select { padding-right: 2.5rem; }
 .station-form textarea { resize: vertical; }
+
+.mobile-dock { display: none; }
+html:has(.radio-site) {
+  scroll-padding-block: 88px calc(110px + env(safe-area-inset-bottom));
+}
+.radio-site > header {
+  padding-top: env(safe-area-inset-top);
+}
+@media (max-width: 767px) {
+  .mobile-dock {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    justify-items: center;
+    padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    background: #06192a;
+    color: #cbdce7;
+    border-top: 1px solid #95fff533;
+    box-shadow: 0 -5px 22px #0316281a;
+  }
+  .mobile-dock a {
+    width: 100%;
+    min-height: 48px;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 3px;
+    font: 600 12px/1.2 system-ui, sans-serif;
+  }
+  .mobile-dock a[aria-current] { color: #64ffda; }
+  .mobile-dock .dock-title {
+    display: block;
+    grid-column: 1/-1;
+    min-height: 0;
+    text-align: center;
+    color: #98fbe5;
+    padding: 3px 10px 5px;
+    width: 100%; font-size: 12px;
+  }
+  .mobile-dock button {
+    grid-area: 2 / 3;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: #63f5d5;
+    color: #042435;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px #52f9df20;
+  }
+  .mobile-dock button:disabled { opacity: .6; }
+  .radio-site:has(input:not([type="range"]):focus, textarea:focus, header button[aria-expanded="true"]) .mobile-dock {
+    display: none;
+  }
+  .radio-site > main { overflow-wrap: anywhere; }
+  .radio-site > footer > div { padding-inline: 16px; }
+  .radio-site > footer > div > div:first-child { gap: 24px; margin-bottom: 32px; }
+  .radio-site > footer ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .radio-site > footer li { margin: 0; }
+  .radio-site > footer li a { display: flex; align-items: center; min-height: 44px; }
+  .radio-site .station-form { padding: 16px; }
+  .radio-site .station-form label { letter-spacing: 0; }
+  .radio-site .station-form > div { margin-bottom: 14px; }
+  .radio-site .station-form :is(input, textarea, select) { padding-block: 11px; padding-left: 12px; }
+  .radio-site .station-form textarea { min-height: 96px; }
+  .radio-site .station-form button { font-size: 16px; }
+  .radio-site .station-title { font-size: clamp(26px, 7.6vw, 36px); }
+  .radio-site .station-card { border-radius: 18px; }
+}
+@media (max-height: 480px) and (orientation: landscape) {
+  .radio-site > header { position: relative; }
+  .radio-site .mobile-dock { display: none; }
+  .radio-site aside[aria-label="Pemutar mini"] {
+    display: block;
+    width: 54px;
+    left: auto;
+    right: max(10px, env(safe-area-inset-right));
+    border-radius: 50%;
+  }
+  .radio-site aside[aria-label="Pemutar mini"] > div { padding: 4px; }
+  .radio-site aside[aria-label="Pemutar mini"] :is(div.min-w-0, svg.shrink-0) { display: none; }
+  .radio-site:has(input:focus, textarea:focus) aside[aria-label="Pemutar mini"] { display: none; }
+}
+@media (max-width: 350px) {
+  .radio-site > header > div:first-child { padding-inline: 8px; }
+  .radio-site > header a[href="/donasi"] svg { display: none; }
+  .mobile-dock a { font-size: 11px; }
+}

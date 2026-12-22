@@ -93,19 +93,19 @@ export default function InfoSection({local, initial = []}:{local:Card[]; initial
   if (!articles.length) return null;
 
   return (
-    <section className="py-20 bg-white border-b border-slate-100">
+    <section className="py-9 md:py-20 bg-white border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-6">
 
         {/* HEADER */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-3 mb-6 md:mb-12">
 
           <div className="border-l-4 border-emerald-600 pl-5">
-            <h2 className="text-3xl md:text-4xl font-black italic uppercase tracking-tight text-slate-900">
-              News <span className="text-emerald-600">Update</span>
+            <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+              Warta <span className="text-emerald-600">Pondok</span>
             </h2>
 
-            <p className="mt-2 text-[10px] uppercase tracking-[0.3em] font-bold text-slate-400">
-              Update Literasi & Blog Al Muttaqin
+            <p className="mt-2 text-sm text-slate-600">
+              Artikel dan kabar terbaru
             </p>
           </div>
 
@@ -123,7 +123,7 @@ export default function InfoSection({local, initial = []}:{local:Card[]; initial
         </div>
 
         {/* GRID */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-6">
 
           {articles.map((item) => {
             const coverImage = item.cover || extractFirstImage(item.content);

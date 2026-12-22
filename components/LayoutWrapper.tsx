@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import LivePlayer from "@/components/LivePlayer";
+import MobileDock from "@/components/MobileDock";
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -21,7 +22,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="radio-site flex flex-col min-h-screen">
       {/* Navbar hanya dirender di web publik */}
 
       <Navbar />
@@ -35,6 +36,7 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
       {/* Footer dan LivePlayer hanya muncul untuk jemaah di web biasa */}
       <Footer />
       <LivePlayer />
+      <MobileDock />
     </div>
   );
 }

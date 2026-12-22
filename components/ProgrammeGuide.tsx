@@ -26,6 +26,8 @@ export default function ProgrammeGuide({
     today,
     broadcast?.activeScheduleIndex,
   );
+  const [expanded, setExpanded] = useState(false);
+  const previewStart = Math.max(0, Math.min(entries.findIndex(entry => entry.live), entries.length - 3));
   const unavailable = broadcast?.scheduleUnavailable;
   return (
     <section
@@ -82,7 +84,7 @@ export default function ProgrammeGuide({
       <div
         className={
           compact
-            ? "flex-1 overflow-y-auto p-4 space-y-3 max-h-[510px] lg:max-h-none"
+            ? "flex-1 lg:overflow-y-auto p-3 sm:p-4 space-y-3"
             : "space-y-3"
         }
       >
@@ -98,12 +100,13 @@ export default function ProgrammeGuide({
               : "Belum ada acara terjadwal untuk pilihan ini."}
           </p>
         )}
-        {entries.map(({ row, index, live }) => (
+        {entries.map(({ row, index, live }, position) => (
           <article
             key={row._key || index}
             aria-current={live ? "time" : undefined}
             className={
-              "rounded-2xl border p-4 text-white " +
+              (compact && !expanded && (position < previewStart || position >= previewStart + 3) ? "hidden lg:block " : "") +
+              "rounded-2xl border p-3 sm:p-4 text-white " +
               (live
                 ? "bg-teal-950 border-teal-400"
                 : "bg-white/5 border-white/10")
@@ -134,6 +137,12 @@ export default function ProgrammeGuide({
           </article>
         ))}
       </div>
+      {compact && entries.length > 3 && (
+        <button className="lg:hidden min-h-12 text-teal-200 bg-white/5 text-sm font-semibold"
+          aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+          {expanded ? "Ringkas jadwal" : "Tampilkan semua acara hari ini"}
+        </button>
+      )}
       {compact && (
         <Link
           href="/jadwal"

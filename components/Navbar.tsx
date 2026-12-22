@@ -29,6 +29,8 @@ export default function Navbar() {
   
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => { setIsMenuOpen(false); }, [pathname]);
+
   const navLinks = [
     { name: "Beranda", path: "/" },
     { name: "Blog", path: "/blog" },
@@ -95,7 +97,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-[999] w-full bg-white/95 backdrop-blur-xl border-b border-emerald-100 shadow-[0_4px_30px_rgba(0,0,0,0.03)] transition-all">
+    <header onKeyDown={e => { if (e.key === "Escape") setIsMenuOpen(false); }} className="sticky top-0 z-[999] w-full bg-white/95 backdrop-blur-xl border-b border-emerald-100 shadow-[0_4px_30px_rgba(0,0,0,0.03)] transition-all">
       <div className="max-w-7xl mx-auto px-3 sm:px-6">
         <div className="h-16 md:h-20 flex items-center justify-between gap-1 sm:gap-4">
           
@@ -236,7 +238,7 @@ export default function Navbar() {
       {/* MOBILE DRAWER */}
       {isMenuOpen && (
         <div className="xl:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-emerald-100 bg-white shadow-2xl">
-          <div className="p-5 space-y-5">
+          <div className="p-4 space-y-3">
             
             <form onSubmit={handleSearch} className="relative w-full">
               <input
@@ -253,14 +255,14 @@ export default function Navbar() {
 
             {user && (
               <div className="flex items-center justify-between p-3.5 bg-emerald-50/50 rounded-xl border border-emerald-100">
-                <div className="flex items-center gap-3">
+                <div className="flex min-w-0 items-center gap-3">
                   <img
                     src={getAvatarUrl()}
                     alt="avatar"
                     className="w-10 h-10 rounded-xl object-cover ring-2 ring-white"
                   />
                   <div>
-                    <p className="font-bold text-sm text-emerald-950">{getShortName()}</p>
+                    <p className="break-all font-bold text-sm text-emerald-950">{getShortName()}</p>
                     <p className="text-[11px] text-emerald-600">Jemaah Terdaftar</p>
                   </div>
                 </div>
@@ -273,15 +275,15 @@ export default function Navbar() {
               </div>
             )}
 
-            <nav className="flex flex-col divide-y divide-emerald-50">
-              {navLinks.map((item) => {
+            <nav className="grid grid-cols-2 gap-2">
+              {[...navLinks, {name:"Request", path:"/request"}, {name:"Studio", path:"/studio"}].map((item) => {
                 const isActive = pathname === item.path;
                 return (
                   <Link
                     key={item.name}
                     href={item.path}
                     onClick={() => setIsMenuOpen(false)}
-                    className={`py-3.5 text-base font-bold flex items-center justify-between ${isActive ? "text-emerald-600" : "text-emerald-950/80"}`}
+                    className={`rounded-xl bg-emerald-50 px-3 py-3 text-sm font-bold flex items-center justify-between ${isActive ? "text-emerald-600" : "text-emerald-950/80"}`}
                   >
                     {item.name}
                     <span className={`w-1.5 h-1.5 rounded-full bg-emerald-500 opacity-0 ${isActive ? "opacity-100" : ""}`} />

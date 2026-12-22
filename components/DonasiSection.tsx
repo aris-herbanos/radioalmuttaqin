@@ -79,7 +79,7 @@ export default function DonasiSection({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-500">
                     Bank Syariah Indonesia
                   </p>
 
@@ -87,7 +87,7 @@ export default function DonasiSection({
                     {bsi}
                   </p>
 
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     a.n. {an}
                   </p>
                 </div>
@@ -96,7 +96,7 @@ export default function DonasiSection({
               <button
                 type="button"
                 onClick={() => copyToClipboard(bsi)}
-                className="mt-2.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 text-[11px] font-medium text-slate-900 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                className="mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-900 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
               >
                 <Copy size={13} />
                 Salin Nomor Rekening
@@ -116,7 +116,7 @@ export default function DonasiSection({
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-xs text-slate-500">
                     Bank Rakyat Indonesia
                   </p>
 
@@ -124,7 +124,7 @@ export default function DonasiSection({
                     {bri}
                   </p>
 
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     a.n. {an}
                   </p>
                 </div>
@@ -133,7 +133,7 @@ export default function DonasiSection({
               <button
                 type="button"
                 onClick={() => copyToClipboard(bri)}
-                className="mt-2.5 flex h-8 w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 text-[11px] font-medium text-slate-900 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
+                className="mt-2.5 flex h-11 w-full items-center justify-center gap-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-900 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700"
               >
                 <Copy size={13} />
                 Salin Nomor Rekening
@@ -145,7 +145,7 @@ export default function DonasiSection({
                 Jazakumullahu Khairan Katsiran
               </h3>
 
-              <p className="mt-1.5 text-[11px] sm:text-xs leading-relaxed text-emerald-50">
+              <p className="mt-1.5 text-xs sm:text-xs leading-relaxed text-emerald-50">
                 Semoga Allah membalas setiap rupiah yang Anda infakkan dengan
                 keberkahan dunia dan akhirat serta menjadi amal jariyah yang
                 terus mengalir pahalanya.

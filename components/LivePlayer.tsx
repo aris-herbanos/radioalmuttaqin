@@ -30,7 +30,7 @@ export default function LivePlayer() {
   return (
     <aside
       aria-label="Pemutar mini"
-      className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] inset-x-3 mx-auto max-w-2xl rounded-3xl shadow-2xl z-40 bg-[#061a24]/95 backdrop-blur-lg text-white border border-teal-200/20"
+      className="hidden md:block fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] inset-x-3 mx-auto max-w-2xl rounded-3xl shadow-2xl z-40 bg-[#061a24]/95 backdrop-blur-lg text-white border border-teal-200/20"
     >
       <div className="mx-auto max-w-6xl flex items-center gap-2 px-3 py-2 sm:gap-4 sm:px-5 sm:py-3">
         <Radio className="text-teal-300 shrink-0" />

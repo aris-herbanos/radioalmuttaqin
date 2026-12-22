@@ -55,8 +55,8 @@ export default function RequestDesk() {
   const button = "min-h-11 rounded-xl px-4 py-2 font-semibold cursor-pointer disabled:opacity-50";
   const pending = rows.filter(row => row.status === "pending").length;
   return (
-    <div className="station-sky h-full overflow-y-auto text-white">
-      <div className="mx-auto max-w-4xl px-4 py-8">
+    <div className="station-sky h-full min-h-0 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)] text-white">
+      <div className="mx-auto max-w-4xl px-3 py-4 sm:py-8">
         <p className="text-teal-200">Dashboard penyiar</p>
         <h1 className="station-title my-4">Permintaan <span>Siaran</span></h1>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
@@ -66,7 +66,7 @@ export default function RequestDesk() {
         {error && <p role="alert" className="rounded-xl bg-red-50 text-red-900 p-4">{error}</p>}
         {!busy && !error && !rows.length && <p>Belum ada permintaan di halaman ini.</p>}
         {rows.map(row => (
-          <article key={row.id} className="station-card p-5 mb-4 text-slate-900">
+          <article key={row.id} className="station-card p-4 sm:p-5 mb-4 text-slate-900">
             <div className="flex flex-wrap gap-2 justify-between text-sm text-teal-800">
               <strong>{row.category || "Siaran"} · {row.status === "played" ? "Sudah diputar" : "Menunggu"}</strong>
               <time>{new Date(row.created_at).toLocaleString("id-ID", {timeZone:"Asia/Jakarta"})} WIB</time>
@@ -74,7 +74,7 @@ export default function RequestDesk() {
             <h2 className="mt-3 text-xl font-bold">{row.song_title}</h2>
             <p className="text-slate-600">Dari {row.name}</p>
             {row.message && <p className="rounded-xl bg-slate-100 p-3 mt-3 whitespace-pre-wrap">{row.message}</p>}
-            <div className="mt-4 flex flex-wrap gap-3">
+            <div className="mt-4 flex flex-col sm:flex-row gap-2">
               <button disabled={busy} className={button + " bg-teal-800 text-white"}
                 onClick={() => load(offset, row.status === "played" ? "pending" : "played", row.id)}>
                 {row.status === "played" ? "Kembalikan ke antrean" : "Tandai sudah diputar"}
