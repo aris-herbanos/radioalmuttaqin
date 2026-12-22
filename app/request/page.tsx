@@ -35,7 +35,7 @@ export default function PublicRequestPage() {
       <div className="min-h-screen station-sky flex items-center justify-center p-6 text-center">
         <div className="bg-white p-8 rounded-[2.5rem] shadow-xl max-w-sm border border-emerald-100 animate-in fade-in zoom-in duration-300">
           <div className="text-7xl mb-6">✨</div>
-          <h2 className="text-2xl font-black text-emerald-900 uppercase tracking-tight">Jazakallah Khair!</h2>
+          <h2 role="status" className="text-2xl font-black text-emerald-900 uppercase tracking-tight">Jazakallah Khair!</h2>
           <p className="text-emerald-600 mt-3 font-medium">Permintaan antum sudah terkirim ke meja penyiar. Silakan tunggu giliran ya.</p>
           <button 
             onClick={() => setIsSuccess(false)}
@@ -62,7 +62,7 @@ export default function PublicRequestPage() {
 
         <form onSubmit={handleSubmit} className="station-form station-card p-5 sm:p-9 space-y-5 relative overflow-hidden">
           {error && (
-            <div className="p-4 bg-red-50 text-red-600 rounded-xl text-sm font-bold border border-red-100 animate-bounce">
+            <div role="alert" className="p-4 bg-red-50 text-red-700 rounded-xl text-sm font-bold border border-red-100">
               ⚠️ {error}
             </div>
           )}

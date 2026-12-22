@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@supabase/supabase-js";
+import { missingCategory } from "@/lib/requestPolicy";
 
 export async function submitRequest(formData: FormData) {
   try {
@@ -29,18 +30,16 @@ export async function submitRequest(formData: FormData) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     );
 
-    const { error } = await supabase
-      .from("song_requests")
-      .insert({
-        name,
-        category,
-        song_title,
-        message: message || null,
-        status: "pending",
-      });
+    const row = { name, song_title, message: message || null, status: "pending" };
+    let { error } = await supabase.from("song_requests").insert({...row, category});
+    // Older installations predate the category column. Only retry a rejected insert.
+    if (missingCategory(error)) {
+      const packed = "[" + category + "]" + (message ? "\n" + message : "");
+      ({error} = await supabase.from("song_requests").insert({...row, message: packed}));
+    }
 
     if (error) {
-      console.error("Supabase Insert Error:", error);
+      console.error("Supabase Insert Error:", error.code);
 
       return {
         success: false,

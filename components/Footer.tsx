@@ -33,6 +33,7 @@ export default function Footer() {
               <li><Link href="/" className="hover:text-emerald-400 transition-colors">Beranda</Link></li>
               <li><Link href="/jadwal" className="hover:text-emerald-400 transition-colors">Jadwal Siaran</Link></li>
               <li><Link href="/request" className="hover:text-emerald-400 transition-colors">Permintaan Siaran</Link></li>
+              <li><Link href="/login" className="hover:text-emerald-400 transition-colors">Masuk & Studio</Link></li>
               <li><Link href="/donasi" className="hover:text-emerald-400 transition-colors">Infaq Pesantren</Link></li>
             </ul>
           </div>

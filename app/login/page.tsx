@@ -23,7 +23,7 @@ export default function LoginPage() {
       if (error) throw error;
     } catch (err: any) {
       console.error(`💥 Gagal memicu login via ${provider}:`, err.message);
-      alert(`Waduh Fal, gagal login via ${provider}. Pastikan credentials keys di Supabase aktif!`);
+      alert(`Gagal masuk melalui ${provider}. Silakan coba lagi.`);
       setLoadingProvider(null);
     }
   };
@@ -36,19 +36,27 @@ export default function LoginPage() {
         <div className="absolute top-0 left-0 w-full h-1 bg-emerald-500"></div>
 
         {/* LOGO SECTION - Mic Broadcast Icon */}
-        <div className="mb-8">
-          <div className="w-20 h-20 bg-emerald-600 text-white flex items-center justify-center rounded-full mx-auto mb-6 shadow-[0_10px_30px_rgba(16,185,129,0.3)] transition-transform hover:scale-110 duration-500">
+        <div className="mb-5">
+          <div className="w-14 h-14 bg-emerald-600 text-white flex items-center justify-center rounded-full mx-auto mb-6 shadow-[0_10px_30px_rgba(16,185,129,0.3)] transition-transform hover:scale-110 duration-500">
             <Mic2 size={36} strokeWidth={2} className={loadingProvider ? "animate-pulse" : ""} />
           </div>
           <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
             Masuk ke <span className="text-teal-700">Radio</span>
           </h2>
           <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.3em] mt-4">
-            Akses Diskusi Radio Al Muttaqin
+            Radio Suara Al Muttaqin
           </p>
         </div>
 
-        {/* PILIHAN LOGIN AUTHENTIC VIA SUPABASE */}
+        <nav aria-label="Sanity Studio" className="station-sky rounded-2xl text-white p-4 text-left mb-6">
+          <a className="flex items-center justify-between font-bold min-h-11" href="/studio">Masuk Sanity Studio <span>↗</span></a>
+          <div className="grid grid-cols-2 gap-2 text-sm font-semibold text-teal-100">
+            <a href="/studio/structure/article" className="rounded-xl bg-white/10 p-3 text-center">Artikel</a>
+            <a href="/studio/structure/radioConfig" className="rounded-xl bg-white/10 p-3 text-center">Jadwal siaran</a>
+            <a href="/studio/permintaan" className="col-span-2 rounded-xl bg-teal-200 text-slate-950 p-3 text-center">Dashboard penyiar</a>
+          </div>
+        </nav>
+        <h3 className="font-semibold text-sm text-slate-600 mb-3">Masuk sebagai pendengar</h3>
         <div className="space-y-4">
           
           {/* ✅ GOOGLE AUTHENTIC */}

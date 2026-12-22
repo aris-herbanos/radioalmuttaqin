@@ -1,126 +1,27 @@
-"use server";
-
+import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { revalidatePath } from "next/cache";
+import { isStudioAdmin } from "@/lib/requestPolicy";
 
-function getSupabase() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !serviceRoleKey) {
-    throw new Error("Supabase environment variables belum lengkap.");
-  }
-
-  return createClient(url, serviceRoleKey);
+export async function authorized(request: Request) {
+  const authorization = request.headers.get("authorization");
+  const project = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  if (!project || !/^[a-z0-9-]+$/.test(project) || !authorization?.startsWith("Bearer ")) return false;
+  // Match Studio's project-scoped current user API. Never trust browser roles.
+  const response = await fetch("https://" + project + ".api.sanity.io/v2026-05-04/users/me", {
+    headers: { authorization },
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
+  });
+  if (response.status === 401 || response.status === 403) return false;
+  if (!response.ok) throw Error("Sanity unavailable");
+  return isStudioAdmin(await response.json());
 }
 
-/**
- * Tandai request sebagai sudah diputar
- */
-export async function markPlayed(id: string) {
-  try {
-    const supabase = getSupabase();
-
-    const { error } = await supabase
-      .from("song_requests")
-      .update({
-        status: "played",
-      })
-      .eq("id", id);
-
-    if (error) {
-      console.error("❌ Gagal update status:", error);
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
-
-    revalidatePath("/admin/request");
-
-    return {
-      success: true,
-    };
-  } catch (error: any) {
-    console.error("❌ markPlayed Error:", error);
-
-    return {
-      success: false,
-      error: error.message,
-    };
-  }
-}
-
-/**
- * Kembalikan request ke status pending
- */
-export async function markPending(id: string) {
-  try {
-    const supabase = getSupabase();
-
-    const { error } = await supabase
-      .from("song_requests")
-      .update({
-        status: "pending",
-      })
-      .eq("id", id);
-
-    if (error) {
-      console.error("❌ Gagal update status:", error);
-
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
-
-    revalidatePath("/admin/request");
-
-    return {
-      success: true,
-    };
-  } catch (error: any) {
-    console.error("❌ markPending Error:", error);
-
-    return {
-      success: false,
-      error: error.message,
-    };
-  }
-}
-
-/**
- * Hapus request
- */
-export async function deleteRequest(id: string) {
-  try {
-    const supabase = getSupabase();
-
-    const { error } = await supabase
-      .from("song_requests")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      console.error("❌ Gagal menghapus request:", error);
-
-      return {
-        success: false,
-        error: error.message,
-      };
-    }
-
-    revalidatePath("/admin/request");
-
-    return {
-      success: true,
-    };
-  } catch (error: any) {
-    console.error("❌ deleteRequest Error:", error);
-
-    return {
-      success: false,
-      error: error.message,
-    };
-  }
+export function requestStore() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } }
+  ).from("song_requests");
 }
