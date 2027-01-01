@@ -93,7 +93,7 @@ export default function InfoSection({local, initial = []}:{local:Card[]; initial
   if (!articles.length) return null;
 
   return (
-    <section className="py-9 md:py-20 bg-white border-b border-slate-100">
+    <section className="radio-home-news py-9 md:py-20 bg-white border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-6">
 
         {/* HEADER */}
@@ -140,10 +140,10 @@ export default function InfoSection({local, initial = []}:{local:Card[]; initial
               <Link
                 key={item.id}
                 href={item.href || `/blog/${slug}`}
-                className="group block"
+                className="radio-home-article group block"
               >
                 {/* THUMBNAIL */}
-                <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-100 mb-4">
+                <div className="radio-article-thumb relative aspect-video overflow-hidden rounded-xl bg-slate-100 mb-4">
 
                   {coverImage ? (
                     <img
@@ -174,6 +174,8 @@ export default function InfoSection({local, initial = []}:{local:Card[]; initial
                 </div>
 
                 {/* JUDUL */}
+                <div className="radio-article-copy min-w-0">
+                  <span className="radio-mobile-category">{category}</span>
                 <h3 className="text-lg font-bold leading-snug text-slate-900 line-clamp-2 group-hover:text-emerald-600 transition-colors">
                   {item.title}
                 </h3>
@@ -191,6 +193,7 @@ export default function InfoSection({local, initial = []}:{local:Card[]; initial
                       )
                     : "--"}
                 </p>
+                </div>
 
               </Link>
             );

@@ -98,15 +98,15 @@ export default function Navbar() {
 
   return (
     <header onKeyDown={e => { if (e.key === "Escape") setIsMenuOpen(false); }} className="sticky top-0 z-[999] w-full bg-white/95 backdrop-blur-xl border-b border-emerald-100 shadow-[0_4px_30px_rgba(0,0,0,0.03)] transition-all">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6">
-        <div className="h-16 md:h-20 flex items-center justify-between gap-1 sm:gap-4">
+      <div className="radio-nav-inner max-w-7xl mx-auto px-3 sm:px-6">
+        <div className="radio-nav-row h-16 md:h-20 flex items-center justify-between gap-2 sm:gap-4">
           
           {/* LOGO (SINKRONISASI PANJANG TEKS ATAS DAN BAWAH) */}
-          <Link href="/" className="flex items-center gap-1.5 sm:gap-3 shrink-0 group">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 group-hover:bg-emerald-700 transition-all duration-300">
+          <Link href="/" className="radio-brand flex items-center gap-1.5 sm:gap-3 min-w-0 group">
+            <div className="w-10 h-10 shrink-0 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/20 group-hover:bg-emerald-700 transition-all duration-300">
               <Radio size={20} className="animate-pulse" />
             </div>
-            <div className="flex flex-col w-[105px] md:w-[122px]">
+            <div className="radio-brand-text flex flex-col min-w-0 w-[105px] md:w-[122px]">
               <h1 className="font-black text-xs md:text-sm text-emerald-950 tracking-normal leading-none">
                 RADIO SUARA
               </h1>
@@ -213,7 +213,7 @@ export default function Navbar() {
           </div>
 
           {/* MOBILE ACTION TRIGGER BUTTONS */}
-          <div className="flex xl:hidden items-center gap-2">
+          <div className="flex xl:hidden shrink-0 items-center gap-2">
             <Link
               href="/donasi"
               className="h-11 px-2 sm:px-3 rounded-lg bg-emerald-600 text-white flex items-center gap-1.5 text-xs font-bold shadow-sm"
@@ -237,7 +237,7 @@ export default function Navbar() {
 
       {/* MOBILE DRAWER */}
       {isMenuOpen && (
-        <div className="xl:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-emerald-100 bg-white shadow-2xl">
+        <div className="radio-mobile-menu xl:hidden absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain border-t border-emerald-100 bg-white shadow-2xl">
           <div className="p-4 space-y-3">
             
             <form onSubmit={handleSearch} className="relative w-full">

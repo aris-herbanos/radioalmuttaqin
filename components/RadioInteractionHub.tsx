@@ -19,7 +19,7 @@ function Artwork({
   const src = urls[index];
   if (src)
     return (
-      <div className="flex min-h-0 flex-1 items-center justify-center bg-black/25">
+      <div className="radio-artwork flex min-h-0 min-w-0 flex-1 items-center justify-center bg-black/25">
         {/* External HTTPS posters and Sanity assets share a non-cropping frame. */}
         <img
           key={src}
@@ -90,14 +90,14 @@ export default function RadioInteractionHub() {
     urls.push(row.flyerUrl + "?w=1200&fit=max&auto=format&q=80");
   if (row?.flyerLink?.startsWith("https://")) urls.push(row.flyerLink);
   return (
-    <section className="mx-auto my-4 sm:my-6 max-w-7xl px-3 sm:px-6 font-sans">
+    <section className="radio-programme-hub mx-auto my-4 sm:my-6 max-w-7xl px-3 sm:px-6 font-sans">
       <div className="grid grid-cols-1 items-stretch gap-3 sm:gap-6 lg:h-[700px] lg:grid-cols-12">
         <div className="min-h-0 min-w-0 lg:col-span-4">
           <ProgrammeGuide compact />
         </div>
         <article
           aria-label="Informasi siaran saat ini"
-          className={(!urls.length ? "hidden lg:flex " : "flex ") + "order-first h-[clamp(310px,110vw,540px)] min-w-0 flex-col overflow-hidden rounded-3xl border border-emerald-800 bg-gradient-to-br from-teal-900 via-slate-900 to-slate-950 text-white shadow-xl lg:order-none lg:col-span-8 lg:h-auto lg:min-h-0"}
+          className={(!urls.length ? "hidden lg:flex " : "flex ") + "order-first h-[clamp(250px,86vw,420px)] min-w-0 flex-col overflow-hidden rounded-3xl border border-emerald-800 bg-gradient-to-br from-teal-900 via-slate-900 to-slate-950 text-white shadow-xl lg:order-none lg:col-span-8 lg:h-auto lg:min-h-0"}
         >
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 px-4 py-3 text-xs font-semibold">
             <span className="flex items-center gap-2 uppercase tracking-widest">

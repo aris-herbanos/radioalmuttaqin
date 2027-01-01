@@ -65,7 +65,7 @@ export default function LiveSection() {
           </Link>
         </div>
         <div className={styles.panel}>
-          <div className="flex justify-between items-center text-xs font-medium text-teal-100">
+          <div className={styles.panelStatus + " flex flex-wrap justify-between items-center gap-2 text-xs font-medium text-teal-100"}>
             <span role="status" className="flex gap-2 items-center">
               <i className={state === "playing" ? styles.light : styles.dot} />
               {descriptions[state]}
@@ -96,7 +96,8 @@ export default function LiveSection() {
               title={label}
               disabled={state === "offline" || state === "loading"}
             >
-              <Action size={35} fill="currentColor" />
+              <Action size={35} fill="currentColor" aria-hidden="true" />
+              <span className={styles.playLabel}>{state === "loading" ? "Memuat" : state === "offline" ? "Offline" : active ? "Stop" : state === "error" ? "Ulangi" : "Putar"}</span>
             </button>
           </div>
           {programme && programme.eventName !== broadcast?.title && (
@@ -107,7 +108,7 @@ export default function LiveSection() {
           <h2 className="text-xl font-bold text-balance break-words">
             {broadcast?.title || "Radio Suara Al Muttaqin"}
           </h2>
-          <p className="text-sm text-slate-300 mt-1">
+          <p className={styles.programmeDetail + " text-sm text-slate-300 mt-1"}>
             {state === "error"
               ? "Tekan putar untuk mencoba lagi"
               : broadcast?.artist ||
@@ -136,7 +137,7 @@ export default function LiveSection() {
             <span className="text-xs font-mono w-9">
               {Math.round(volume * 100)}%
             </span>
-            <label>
+            <label className={styles.timer}>
               <Moon size={16} />
               <select
                 aria-label="Timer tidur"
