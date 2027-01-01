@@ -290,3 +290,105 @@ html:has(.radio-site) {
   .radio-site .station-form textarea { min-height: 52px; height: 52px; display: block; }
   .radio-site .station-form button { padding-block: 11px; }
 }
+
+/* Public mobile shell. Keep the Studio/admin layout and audio pipeline unchanged. */
+.radio-site { min-width: 0; width: 100%; }
+.radio-site > main { min-width: 0; }
+.radio-site :is(.radio-article-thumb img, .radio-artwork img) {
+  height: 100%; width: 100%; max-width: 100%;
+}
+.radio-site .radio-artwork img { object-fit: contain; min-height: 0; }
+.radio-site .radio-mobile-category { display: none; }
+.radio-site .station-story .prose {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.radio-site .station-story .prose :is(img, iframe, video, table, figure, pre) {
+  max-width: 100% !important;
+}
+.radio-site .station-story .prose :is(img, video) {
+  height: auto !important;
+  object-fit: contain;
+}
+.radio-site .station-story .prose iframe {
+  display: block;
+  width: 100% !important;
+  aspect-ratio: 16/9;
+  height: auto !important;
+}
+.radio-site .station-story .prose :is(table, pre) { overflow-x: auto; }
+.radio-site :focus-visible { outline: 2px solid #34d399; outline-offset: 3px; }
+.mobile-dock .dock-play-icon { display: grid; place-items: center; }
+.mobile-dock .dock-play-label { font-weight: 700; font-size: 10px; line-height: 1; }
+@media (max-width: 767px) {
+  html:has(.radio-site) { scroll-padding-block: calc(64px + env(safe-area-inset-top)) calc(100px + env(safe-area-inset-bottom)); }
+  .radio-site > header .radio-nav-inner {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+  .radio-site .radio-nav-row { height: 56px; gap: 6px; }
+  .radio-site .radio-brand-text { flex: 1 1 auto; }
+  .radio-site .radio-mobile-menu {
+    max-height: calc(100dvh - 56px - env(safe-area-inset-top));
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .radio-site .radio-mobile-menu nav a { min-height: 48px; }
+  .mobile-dock { padding-block: 4px calc(4px + env(safe-area-inset-bottom)); }
+  .mobile-dock a { font-size: 11px; min-height: 48px; min-width: 0; text-align: center; }
+  .mobile-dock a > span { max-width: 100%; }
+  .mobile-dock button {
+    background: transparent; box-shadow: none; color: #74fbdc;
+    width: 100%; height: 52px; gap: 2px; align-content: center;
+  }
+  .mobile-dock .dock-play-icon {
+    background: #63f5d5; color: #042435; border-radius: 50%;
+    width: 36px; height: 36px;
+  }
+  .mobile-dock .dock-title { font-size: 11px; padding: 2px 8px; }
+  .radio-site .radio-programme-hub { margin-block: 10px 16px; }
+  .radio-site .radio-guide-compact > div:first-child { padding: 12px 14px; }
+  .radio-site .radio-guide-compact > div:first-child h2 { font-size: 18px; margin-top: 4px; }
+  .radio-site .radio-programme-row { padding: 10px 12px; }
+  .radio-site .radio-programme-row h3 { font-size: 16px; line-height: 1.25; margin-top: 6px; }
+  .radio-site .radio-guide-compact > a { padding: 13px; min-height: 48px; }
+  .radio-site .radio-home-news { padding-block: 22px; }
+  .radio-site .radio-home-news > div { padding-inline: 14px; }
+  .radio-site .radio-home-news > div > div:first-child { margin-bottom: 16px; flex-direction: row; align-items: center; }
+  .radio-site .radio-home-news > div > div:first-child > div { min-width: 0; padding-left: 10px; }
+  .radio-site .radio-home-news > div > div:first-child > a { min-height: 44px; padding: 9px 10px; flex-shrink: 0; letter-spacing: 0; }
+  .radio-site .radio-home-news > div > div:nth-child(2) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .radio-site :is(.radio-home-article, .radio-blog-article-link) {
+    display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 12px;
+    align-items: start; min-width: 0;
+  }
+  .radio-site .radio-home-article { padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+  .radio-site .radio-article-thumb { width: 100%; height: 84px; aspect-ratio: auto; border-radius: 12px; margin-bottom: 0; }
+  .radio-site .radio-article-thumb > div:last-child:has(span) { display: none; }
+  .radio-site .radio-mobile-category {
+    display: block; font-size: 11px; line-height: 1.2; font-weight: 700; color: #087b65; margin-bottom: 4px;
+  }
+  .radio-site .radio-article-copy :is(h2,h3) { font-size: 15px; line-height: 1.35; -webkit-line-clamp: 3; }
+  .radio-site .radio-article-copy > p:not(.radio-article-snippet) { font-size: 12px; margin-top: 5px; }
+  .radio-site .radio-blog-article { border-radius: 14px; padding: 10px; }
+  .radio-site .radio-blog-article .radio-article-copy > div:first-of-type { margin-bottom: 4px; font-size: 11px; }
+  .radio-site .radio-blog-article .radio-article-snippet, .radio-site .radio-article-readmore { display: none; }
+  .radio-site .radio-blog-list .station-sky { padding-block: 20px; margin-bottom: 14px; }
+  .radio-site .station-story { padding-bottom: 28px; }
+  .radio-site .station-story > div:nth-child(2) { padding-inline: 10px; gap: 14px; }
+  .radio-site .station-story .prose { font-size: 16px; line-height: 1.75; }
+  .radio-site > footer { padding-top: 24px; padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  .radio-site > footer > div > div:first-child { gap: 20px; margin-bottom: 20px; }
+  .radio-site > footer > div > div:last-child { gap: 12px; padding-top: 16px; }
+  .radio-site input:not([type="range"]), .radio-site textarea, .radio-site select { font-size: 16px; }
+  .radio-site #live select { font-size: 14px; }
+}
+@media (max-width: 350px) {
+  .radio-site :is(.radio-home-article, .radio-blog-article-link) { grid-template-columns: 86px minmax(0, 1fr); gap: 9px; }
+  .radio-site .radio-article-thumb { height: 76px; }
+  .radio-site .radio-home-news h2 { font-size: 19px; }
+  .radio-site .radio-nav-row { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.radio-site) { scroll-behavior: auto; }
+  .radio-site *, .radio-site *::before, .radio-site *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

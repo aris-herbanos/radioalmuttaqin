@@ -26,12 +26,13 @@ export default function MobileDock() {
         <Link key={href} href={href === "/" ? "/#live" : href}
           style={{gridColumn: i < 2 ? i + 1 : i + 2, gridRow: 2}}
           aria-current={path === href || path.startsWith(href + "/") ? "page" : undefined}>
-          <Glyph size={21} aria-hidden />{text}
+          <Glyph size={21} aria-hidden /> <span>{text}</span>
         </Link>
       ))}
       <button onClick={toggleLivePlayback} aria-label={label} title={label}
         disabled={state === "offline" || state === "loading"}>
-        <Icon size={22} fill={loading ? "none" : "currentColor"} className={loading ? "animate-spin" : ""} />
+        <span className="dock-play-icon"><Icon size={22} fill={loading ? "none" : "currentColor"} className={loading ? "animate-spin" : ""} aria-hidden /></span>
+        <span className="dock-play-label">{active ? "Stop" : state === "offline" ? "Offline" : loading ? "Memuat" : "Putar"}</span>
       </button>
     </nav>
   );

@@ -34,8 +34,8 @@ export default function ProgrammeGuide({
       aria-label="Jadwal siaran"
       className={
         compact
-          ? "flex flex-col h-full bg-slate-900 rounded-3xl overflow-hidden"
-          : "mx-auto max-w-3xl"
+          ? "radio-guide-compact flex flex-col h-full min-w-0 bg-slate-900 rounded-3xl overflow-hidden"
+          : "radio-guide-full mx-auto max-w-3xl"
       }
     >
       <div className={compact ? "bg-emerald-950 px-5 py-5" : "mb-6"}>
@@ -106,7 +106,7 @@ export default function ProgrammeGuide({
             aria-current={live ? "time" : undefined}
             className={
               (compact && !expanded && (position < previewStart || position >= previewStart + 3) ? "hidden lg:block " : "") +
-              "rounded-2xl border p-3 sm:p-4 text-white " +
+              "radio-programme-row rounded-2xl border p-3 sm:p-4 text-white " +
               (live
                 ? "bg-teal-950 border-teal-400"
                 : "bg-white/5 border-white/10")

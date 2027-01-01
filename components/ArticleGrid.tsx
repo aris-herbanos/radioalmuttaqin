@@ -128,7 +128,7 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 pb-16">
+    <main className="radio-blog-list min-h-screen bg-slate-50 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
 
         {/* HEADER */}
@@ -196,12 +196,12 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
               return (
                 <article
                   key={post.id}
-                  className="group station-card p-3 sm:p-4 transition-shadow hover:shadow-lg"
+                  className="radio-blog-article group station-card p-3 sm:p-4 transition-shadow hover:shadow-lg"
                 >
-                  <Link className="block h-full" href={post.href || `/blog/${slug}`}>
+                  <Link className="radio-blog-article-link block h-full" href={post.href || `/blog/${slug}`}>
 
                     {/* THUMBNAIL */}
-                    <div className="relative aspect-video overflow-hidden rounded-2xl bg-slate-100 mb-4 shadow-sm">
+                    <div className="radio-article-thumb relative aspect-video overflow-hidden rounded-2xl bg-slate-100 mb-4 shadow-sm">
 
                       {coverImage ? (
                         <img
@@ -231,6 +231,8 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
                       </div>
                     </div>
 
+                    <div className="radio-article-copy min-w-0">
+                    <span className="radio-mobile-category">{category}</span>
                     {/* META */}
                     <div className="flex items-center gap-2 text-xs text-slate-500 mb-3">
                       <Calendar size={13} />
@@ -251,12 +253,12 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
                     </h2>
 
                     {/* SNIPPET */}
-                    <p className="mt-3 text-sm text-slate-600 leading-relaxed line-clamp-3">
+                    <p className="radio-article-snippet mt-3 text-sm text-slate-600 leading-relaxed line-clamp-3">
                       {cleanSnippet(post.content || "")}
                     </p>
 
                     {/* LINK */}
-                    <div className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-600">
+                    <div className="radio-article-readmore mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-600">
                       Baca Selengkapnya
                       <ArrowRight
                         size={14}
@@ -264,6 +266,7 @@ export default function WartaJemaahPage({local, initial = [], renderedAt}:{local
                       />
                     </div>
 
+                  </div>
                   </Link>
                 </article>
               );
